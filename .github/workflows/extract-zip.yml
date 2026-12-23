@@ -1,0 +1,58 @@
+name: Extract Project ZIP
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - '*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: Unzip uploaded archive(s)
+        id: unzip
+        run: |
+          set -e
+          mapfile -t zips < <(git diff-tree --no-commit-id --name-only -r --diff-filter=AM HEAD -- '*.zip' | grep -v '/' || true)
+          if [ ${#zips[@]} -eq 0 ]; then echo "No new zip in this commit"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          for z in "${zips[@]}"; do
+            echo "Extracting $z"
+            tmp=$(mktemp -d)
+            unzip -q -o "$z" -d "$tmp"
+            rm -rf "$tmp/__MACOSX"
+            root="$tmp"
+            while [ ! -d "$root/app" ] && [ "$(ls -A "$root" | wc -l)" -eq 1 ] && [ -d "$root/$(ls -A "$root")" ]; do
+              root="$root/$(ls -A "$root")"
+            done
+            rm -rf "$root/.github"
+            cp -a "$root"/. .
+            git rm -q -f "$z"
+          done
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit extracted files
+        if: steps.unzip.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Nothing to commit" && exit 0
+          git commit -q -m "Extract uploaded project zip"
+          git push
+
+      - name: Start APK build
+        if: steps.unzip.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build-apk.yml --ref "${{ github.ref_name }}"
