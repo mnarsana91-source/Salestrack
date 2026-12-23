@@ -46,3 +46,6 @@ GitHub Actions builds the installable `.apk` automatically — **no Android Stud
 - Reminders are native Android notifications (survive app close and phone restarts). Menu > Test reminder sends one in 10 seconds.
 - Simpler UI: one-line summary instead of KPI cards, search with a collapsible Filter, floating + button, and a single menu (⋯) for copy, dark mode and data.
 - To-dos due today or overdue also appear in the Today tab; backups include to-dos.
+
+## Updates keep your data
+The APK is signed with the fixed key in `app/signing/`, so each new build installs over the previous one without wiping data (keep this repo private).

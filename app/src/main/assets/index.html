@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>SalesTrack Follow-up</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --brand: #0f766e;
+    --brand-hover: #115e59;
+    --brand-soft: #ccfbf1;
+    --brand-text: #115e59;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --info: #1d4ed8;
+    --info-soft: #dbeafe;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #131c2e;
+    --surface-2: #1b273e;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #26344f;
+    --brand: #14b8a6;
+    --brand-hover: #0d9488;
+    --brand-soft: #113a3c;
+    --brand-text: #5eead4;
+    --danger: #f87171;
+    --danger-soft: #451a1a;
+    --warn: #fbbf24;
+    --warn-soft: #422b08;
+    --ok: #4ade80;
+    --ok-soft: #123524;
+    --info: #60a5fa;
+    --info-soft: #172a4f;
+    --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+  :root { --vvh: 100vh; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    font-size: 14px; line-height: 1.45;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: 14px; color: var(--text); }
+  button { cursor: pointer; border: none; background: none; }
+
+  /* Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .topbar-inner {
+    max-width: 1180px; margin: 0 auto;
+    padding: 10px 14px; display: flex; align-items: center; gap: 10px; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; letter-spacing: -0.01em; }
+  .brand-badge {
+    width: 32px; height: 32px; border-radius: 9px; background: var(--brand); color: #fff;
+    display: grid; place-items: center; font-weight: 900; font-size: 13px;
+  }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 500; display: block; line-height: 1.1; }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    height: 34px; padding: 0 10px; border-radius: 9px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); font-weight: 600; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .icon-btn.primary { background: var(--brand); color: #fff; border-color: transparent; }
+  .icon-btn:active { transform: scale(0.97); }
+
+  /* Desktop Nav */
+  .desktop-nav {
+    display: none; max-width: 1180px; margin: 0 auto; padding: 0 14px 0; gap: 4px;
+    border-top: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 10px 14px; font-weight: 700; font-size: 13px; color: var(--muted);
+    border-bottom: 3px solid transparent; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .nav-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+  .nav-pill {
+    font-size: 11px; padding: 1px 7px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-weight: 700;
+  }
+  .nav-tab.active .nav-pill { background: var(--brand-soft); color: var(--brand-text); border-color: transparent; }
+  .nav-pill.alert { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+  /* Main Container */
+  .container { max-width: 1180px; margin: 0 auto; padding: 12px 14px 150px; }
+
+  /* Backup Banner */
+  .banner {
+    background: var(--warn-soft); border: 1px solid var(--warn); color: var(--text);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .banner-actions { display: flex; gap: 6px; }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 11px 12px; box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .kpi.danger .kpi-val { color: var(--danger); }
+  .kpi.warn .kpi-val { color: var(--warn); }
+  .kpi.brand .kpi-val { color: var(--brand); }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: var(--shadow);
+  }
+  .toolbar-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .search-input, .select-input {
+    height: 36px; border: 1px solid var(--border); background: var(--surface-2);
+    border-radius: 9px; padding: 0 10px; outline: none;
+  }
+  .search-input { flex: 1; min-width: 160px; }
+  .select-input { min-width: 120px; }
+  .chip-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .chip-bar::-webkit-scrollbar { display: none; }
+  .chip {
+    white-space: nowrap; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+  /* Dealer Group */
+  .dealer-group {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 12px; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .dealer-hdr {
+    padding: 11px 13px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .dealer-title-wrap { min-width: 0; flex: 1; }
+  .dealer-link {
+    font-weight: 800; font-size: 15px; color: var(--text); text-align: left;
+    padding: 0; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .dealer-link:hover { color: var(--brand); text-decoration: underline; }
+  .dealer-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .dealer-total { text-align: right; }
+  .dealer-amt { font-weight: 800; font-size: 15px; color: var(--brand); }
+  .dealer-count { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  /* Record Card */
+  .record-card { padding: 12px 13px; border-bottom: 1px solid var(--border); }
+  .record-card:last-child { border-bottom: none; }
+  .record-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .record-title { font-weight: 700; font-size: 14px; }
+  .record-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .record-amount { font-weight: 800; font-size: 15px; white-space: nowrap; text-align: right; }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .badge.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .badge.info { background: var(--info-soft); color: var(--info); border-color: transparent; }
+  .badge.brand { background: var(--brand-soft); color: var(--brand-text); border-color: transparent; }
+
+  .last-remark {
+    margin-top: 8px; font-size: 12.5px; background: var(--surface-2);
+    border-left: 3px solid var(--brand); padding: 6px 9px; border-radius: 0 7px 7px 0;
+  }
+  .last-remark .dt { color: var(--muted); font-weight: 700; font-size: 11px; margin-right: 5px; }
+
+  .actions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .btn-xs {
+    padding: 5px 9px; border-radius: 7px; font-size: 12px; font-weight: 700;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+  }
+  .btn-xs.wa { background: #16a34a; color: #fff; border-color: transparent; }
+  .btn-xs.call { background: var(--info-soft); color: var(--info); border-color: transparent; }
+  .btn-xs.brand { background: var(--brand-soft); color: var(--brand-text); border-color: transparent; }
+  .btn-xs.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .btn-xs.danger { color: var(--danger); }
+
+  .timeline {
+    margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 7px;
+    display: none; font-size: 12px;
+  }
+  .timeline.open { display: block; }
+  .tl-item { display: flex; gap: 8px; padding: 3px 0; }
+  .tl-date { color: var(--muted); font-weight: 700; white-space: nowrap; font-size: 11px; min-width: 78px; }
+
+  /* Payment Progress */
+  .pay-bar {
+    height: 7px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border);
+    overflow: hidden; margin-top: 7px;
+  }
+  .pay-bar > div { height: 100%; background: var(--brand); }
+
+  /* Empty State */
+  .empty {
+    background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+    padding: 36px 16px; text-align: center; color: var(--muted);
+  }
+  .empty h3 { margin: 0 0 6px; color: var(--text); }
+
+  /* Bottom Mobile Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    background: var(--surface); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px 2px max(6px, env(safe-area-inset-bottom));
+    box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.08);
+  }
+  .bnav-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 5px 2px; color: var(--muted); font-size: 10.5px; font-weight: 700; position: relative;
+  }
+  .bnav-btn.active { color: var(--brand); }
+  .bnav-ico { font-size: 17px; line-height: 1.1; }
+  .bnav-badge {
+    position: absolute; top: 1px; right: calc(50% - 22px);
+    background: var(--danger); color: #fff; font-size: 10px; font-weight: 800;
+    padding: 0 5px; border-radius: 999px; min-width: 16px; text-align: center; line-height: 15px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--vvh); background: rgba(15, 23, 42, 0.55); z-index: 100;
+    display: none; align-items: flex-end; justify-content: center; padding: 0;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); width: 100%; max-width: 580px; max-height: calc(var(--vvh) * 0.94);
+    border-radius: 18px 18px 0 0; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.25);
+  }
+  .modal-hdr {
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-hdr h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .modal-body { padding: 14px 16px 24px; overflow-y: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .modal-ftr {
+    padding: 11px 16px; border-top: 1px solid var(--border); background: var(--surface-2);
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 1px solid var(--border); background: var(--surface-2);
+    border-radius: 9px; padding: 8px 10px; outline: none;
+  }
+  .field input, .field select, .field textarea { font-size: 16px; }
+  .field textarea { min-height: 70px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--brand); }
+  .btn {
+    padding: 9px 14px; border-radius: 9px; font-weight: 700; font-size: 13px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  }
+  .btn.primary { background: var(--brand); color: #fff; border-color: transparent; }
+  .btn.danger { background: var(--danger); color: #fff; border-color: transparent; }
+  .menu-list { display: flex; flex-direction: column; gap: 8px; }
+  .menu-item {
+    width: 100%; text-align: left; padding: 11px 13px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .menu-item strong { display: block; font-size: 13.5px; }
+  .menu-item span { font-size: 11.5px; color: var(--muted); }
+
+  body.kb-open .bottom-nav { display: none; }
+  body.kb-open .toast { bottom: 16px; }
+
+  /* Simplified chrome */
+  .summary-line { font-size: 13px; color: var(--muted); margin: 2px 2px 10px; font-weight: 600; }
+  .summary-line b { color: var(--text); }
+  .fab {
+    position: fixed; right: 16px; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); z-index: 45;
+    width: 54px; height: 54px; border-radius: 50%; background: var(--brand); color: #fff;
+    font-size: 28px; line-height: 1; display: grid; place-items: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  }
+  .fab:active { transform: scale(0.95); }
+  body.kb-open .fab { display: none; }
+  .filter-btn { height: 36px; padding: 0 12px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 13px; position: relative; }
+  .filter-btn.on::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+  .filter-panel { display: flex; flex-direction: column; gap: 8px; }
+
+  /* To-do */
+  .quick-add { display: flex; gap: 8px; margin-bottom: 12px; }
+  .quick-add input { flex: 1; height: 44px; border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 0 14px; font-size: 16px; outline: none; }
+  .quick-add input:focus { border-color: var(--brand); }
+  .quick-add button { height: 44px; padding: 0 16px; border-radius: 12px; background: var(--brand); color: #fff; font-weight: 700; }
+  .todo-hdr { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 14px 4px 6px; }
+  .todo-hdr.overdue { color: var(--danger); }
+  .todo-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); margin-bottom: 10px; }
+  .todo { display: flex; align-items: center; gap: 12px; padding: 12px 13px; border-bottom: 1px solid var(--border); }
+  .todo:last-child { border-bottom: none; }
+  .todo-check { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 14px; }
+  .todo.done .todo-check { background: var(--brand); border-color: var(--brand); }
+  .todo-main { flex: 1; min-width: 0; }
+  .todo-title { font-size: 15px; font-weight: 600; word-break: break-word; }
+  .todo.done .todo-title { text-decoration: line-through; color: var(--muted); }
+  .todo-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .todo.overdue .todo-sub { color: var(--danger); font-weight: 700; }
+  .todo-more { width: 100%; padding: 10px; font-weight: 700; font-size: 13px; color: var(--muted); }
+  .quick-chips { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Dealer 360 section titles */
+  .d360-sec { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 800; margin: 14px 0 6px; }
+  .d360-row {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px;
+  }
+
+  /* Responsive Desktop */
+  @media (min-width: 780px) {
+    .desktop-nav { display: flex; }
+    .bottom-nav { display: none; }
+    .container { padding: 16px 14px 40px; }
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .modal-backdrop { align-items: center; padding: 20px; }
+    .modal { border-radius: 16px; max-height: calc(var(--vvh) * 0.88); }
+    .toast { bottom: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><div class="brand-badge">ST</div><div>SalesTrack</div></div>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="openMoreMenu()" aria-label="Menu" style="font-size:18px;padding:0 14px">⋯</button>
+    </div>
+  </div>
+  <nav class="desktop-nav" id="desktopNav"></nav>
+</header>
+
+<main class="container">
+  <div id="backupBanner"></div>
+  <div id="kpiGrid" class="summary-line"></div>
+  <div id="toolbar" class="toolbar"></div>
+  <div id="contentArea"></div>
+</main>
+
+<nav class="bottom-nav" id="bottomNav"></nav>
+<button class="fab" id="fab" onclick="openAddForCurrentTab()" aria-label="Add">+</button>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h2 id="modalTitle">Modal</h2>
+      <button class="icon-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-ftr" id="modalFooter"></div>
+  </div>
+</div>
+
+<input type="file" id="jsonImportInput" accept=".json,application/json,text/plain" style="display:none" onchange="handleJsonImport(event)" />
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "salestrack_offline_v2";
+const BACKUP_REMINDER_DAYS = 7;
+
+const DEFAULT_TEMPLATES = {
+  order: "Hello {contact} ({dealer}), following up on {type} enquiry for {product} (Est. {amount}). Please share your latest update / PO timeline. Thanks!",
+  booking: "Hello {contact} ({dealer}), PO No. {poNo} ({amount}) is received and pending for booking due to: {blocker}. Kindly update so we can process booking. Thanks!",
+  payment: "Hello {contact} ({dealer}), gentle reminder for Service Invoice {invoiceNo} with pending balance of {balance} (Due: {dueDate}, {days} days ageing). Please share payment status. Thanks!"
+};
+
+const ORDER_STAGES = ["Quote Sent", "Negotiation", "Hot / Closing", "On Hold", "Won", "Lost"];
+const BOOKING_BLOCKERS = [
+  "Advance Pending",
+  "Credit Limit Hold",
+  "PO Revision Needed",
+  "Stock / Factory Allocation",
+  "Billing Details Pending",
+  "Internal Approval"
+];
+
+function localDateStr(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function addDays(dateStr, days) {
+  const base = dateStr ? new Date(dateStr + "T00:00:00") : new Date();
+  if (isNaN(base.getTime())) return localDateStr();
+  base.setDate(base.getDate() + days);
+  return localDateStr(base);
+}
+
+function nextMondayStr() {
+  const d = new Date();
+  const day = d.getDay();
+  const add = day === 0 ? 1 : (8 - day);
+  d.setDate(d.getDate() + add);
+  return localDateStr(d);
+}
+
+function daysBetween(fromStr, toStr = localDateStr()) {
+  if (!fromStr) return 0;
+  const a = new Date(fromStr + "T00:00:00");
+  const b = new Date(toStr + "T00:00:00");
+  if (isNaN(a.getTime()) || isNaN(b.getTime())) return 0;
+  return Math.floor((b - a) / 86400000);
+}
+
+function fmtDate(dStr) {
+  if (!dStr) return "-";
+  const d = new Date(dStr + "T00:00:00");
+  if (isNaN(d.getTime())) return dStr;
+  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "2-digit" });
+}
+
+function fmtINR(n) {
+  const val = Number(n) || 0;
+  return "₹" + Math.round(val).toLocaleString("en-IN");
+}
+
+function fmtCompactINR(n) {
+  const val = Math.abs(Number(n) || 0);
+  const sign = (Number(n) || 0) < 0 ? "-" : "";
+  if (val >= 10000000) return `${sign}₹${(val / 10000000).toFixed(2)} Cr`;
+  if (val >= 100000) return `${sign}₹${(val / 100000).toFixed(2)} L`;
+  return `${sign}₹${Math.round(val).toLocaleString("en-IN")}`;
+}
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function uid(prefix) {
+  return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+}
+
+function getSampleData() {
+  const t = localDateStr();
+  return {
+    theme: "light",
+    lastBackupAt: "",
+    templates: { ...DEFAULT_TEMPLATES },
+    dealers: [
+      { id: "d1", name: "Apex Industrial Equipments", contact: "Rajesh Mehta", phone: "9820112233", city: "Mumbai" },
+      { id: "d2", name: "Shree Sai Enterprises", contact: "Nilesh Patil", phone: "9822334455", city: "Thane" },
+      { id: "d3", name: "Metro Security Solutions", contact: "Amit Shah", phone: "9890123456", city: "Nashik" },
+      { id: "d4", name: "Deccan Automation Pvt Ltd", contact: "Prakash Kulkarni", phone: "9765432109", city: "Pune" }
+    ],
+    orders: [
+      {
+        id: "o1", dealerId: "d1", type: "Sales", customer: "Western Co-op Bank",
+        product: "Heavy Duty Safe Model X2 (Qty 3)", value: 485000, stage: "Hot / Closing",
+        nextDate: addDays(t, -2),
+        remarks: [
+          { date: addDays(t, -6), text: "Shared revised quote with 5% volume discount" },
+          { date: addDays(t, -2), text: "Committee meeting done, PO expected after MD sign" }
+        ]
+      },
+      {
+        id: "o2", dealerId: "d2", type: "Service", customer: "Sahyadri Jewellers",
+        product: "Annual Maintenance Contract (AMC)", value: 65000, stage: "Negotiation",
+        nextDate: t,
+        remarks: [{ date: addDays(t, -3), text: "Client checking 2-year vs 1-year AMC option" }]
+      },
+      {
+        id: "o3", dealerId: "d3", type: "Sales", customer: "City Bullion Vault",
+        product: "Modular Vault Panel Set", value: 1120000, stage: "Quote Sent",
+        nextDate: addDays(t, 2),
+        remarks: [{ date: addDays(t, -1), text: "Sent layout drawing and commercial quotation" }]
+      },
+      {
+        id: "o4", dealerId: "d4", type: "Service", customer: "Kalyani Logistics",
+        product: "Biometric Lock Retrofit (Qty 6)", value: 142000, stage: "On Hold",
+        nextDate: addDays(t, 5),
+        remarks: [{ date: addDays(t, -4), text: "Site renovation delayed by 1 week" }]
+      }
+    ],
+    bookings: [
+      {
+        id: "b1", dealerId: "d1", customer: "National Credit Society",
+        product: "Deposit Locker Cabinet 60-Unit", poNo: "PO/26-27/114", poDate: addDays(t, -9),
+        value: 620000, advanceStatus: "Partial", blocker: "Advance Pending",
+        status: "Pending", soNo: "", soDate: "", nextDate: addDays(t, -1),
+        remarks: [
+          { date: addDays(t, -9), text: "PO received via email; 25% advance collected" },
+          { date: addDays(t, -3), text: "Accounts team promised balance RTGS this week" }
+        ]
+      },
+      {
+        id: "b2", dealerId: "d3", customer: "Godavari Agro Traders",
+        product: "Fire Resisting Filing Cabinet (Qty 2)", poNo: "MSS/PO/089", poDate: addDays(t, -4),
+        value: 178000, advanceStatus: "Yes", blocker: "Billing Details Pending",
+        status: "Pending", soNo: "", soDate: "", nextDate: t,
+        remarks: [{ date: addDays(t, -4), text: "100% advance received; GST delivery address mismatch" }]
+      }
+    ],
+    payments: [
+      {
+        id: "p1", dealerId: "d2", customer: "Navbharat Jewel House",
+        invoiceNo: "SRV/26-27/302", invoiceDate: addDays(t, -68), dueDate: addDays(t, -38),
+        amount: 94000, paid: 30000, nextDate: addDays(t, -3),
+        remarks: [
+          { date: addDays(t, -25), text: "Part payment ₹30,000 received via UPI" },
+          { date: addDays(t, -5), text: "Promised balance after weekend audit" }
+        ]
+      },
+      {
+        id: "p2", dealerId: "d4", customer: "Deccan Warehouse Hub",
+        invoiceNo: "SRV/26-27/418", invoiceDate: addDays(t, -22), dueDate: addDays(t, -7),
+        amount: 52500, paid: 0, nextDate: t,
+        remarks: [{ date: addDays(t, -10), text: "Service report signed and invoice handed over" }]
+      },
+      {
+        id: "p3", dealerId: "d1", customer: "Apex Showroom",
+        invoiceNo: "SRV/26-27/455", invoiceDate: addDays(t, -12), dueDate: addDays(t, 18),
+        amount: 38000, paid: 0, nextDate: addDays(t, 3),
+        remarks: [{ date: addDays(t, -12), text: "Preventive lock servicing completed" }]
+      }
+    ]
+  };
+}
+
+let state = loadState();
+let ui = {
+  tab: "today",
+  search: "",
+  city: "ALL",
+  todayFilter: "due",     // due | upcoming | all
+  orderType: "ALL",       // ALL | Sales | Service
+  orderStage: "ACTIVE",   // ACTIVE | ALL | Won | Lost | ...
+  bookingStatus: "Pending", // Pending | Booked | ALL
+  paymentFilter: "OPEN",  // OPEN | PAID | ALL | 0-30 | 31-60 | 60+
+  expanded: {},
+  showFilters: false,
+  showDone: false
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return emptyState();
+    let parsed;
+    try { parsed = JSON.parse(raw); }
+    catch (err) {
+      // Never overwrite unreadable data: keep a copy, then start empty.
+      try { localStorage.setItem(STORAGE_KEY + "_corrupt_" + Date.now(), raw); } catch (_) {}
+      return emptyState();
+    }
+    return {
+      theme: parsed.theme || "light",
+      lastBackupAt: parsed.lastBackupAt || "",
+      backupSnoozedOn: parsed.backupSnoozedOn || "",
+      templates: { ...DEFAULT_TEMPLATES, ...(parsed.templates || {}) },
+      dealers: Array.isArray(parsed.dealers) ? parsed.dealers : [],
+      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+      payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+      todos: Array.isArray(parsed.todos) ? parsed.todos : []
+    };
+  } catch (e) {
+    return emptyState();
+  }
+}
+
+function emptyState() {
+  return { theme: "light", lastBackupAt: "", backupSnoozedOn: "", templates: { ...DEFAULT_TEMPLATES }, dealers: [], orders: [], bookings: [], payments: [], todos: [] };
+}
+
+function normalizeRecords(st) {
+  ["orders", "bookings", "payments"].forEach(k => (st[k] || []).forEach(r => { if (!Array.isArray(r.remarks)) r.remarks = []; }));
+  if (!Array.isArray(st.todos)) st.todos = [];
+  return st;
+}
+state = normalizeRecords(state);
+
+function saveState() {
+  try {
+    clearTimeout(window.__syncTimer);
+    window.__syncTimer = setTimeout(syncReminders, 400);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    toast("Storage limit reached — please export JSON backup");
+  }
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.theme === "dark" ? "dark" : "light");
+  try { if (window.AndroidBridge && AndroidBridge.setTheme) AndroidBridge.setTheme(state.theme === "dark"); } catch (e) {}
+}
+
+
+/* ---------- MORE MENU ---------- */
+function openMoreMenu() {
+  openModal("Menu", `
+    <div class="menu-list">
+      <button class="menu-item" onclick="closeModal();copyCurrentSummary()"><div><strong>📋 Copy summary</strong><span>Copy this view to share on WhatsApp</span></div><span>→</span></button>
+      <button class="menu-item" onclick="toggleTheme();openMoreMenu()"><div><strong>${state.theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode"}</strong><span>Switch appearance</span></div><span>→</span></button>
+      <button class="menu-item" onclick="testReminder()"><div><strong>🔔 Test reminder</strong><span>Get a notification in 10 seconds</span></div><span>→</span></button>
+      <button class="menu-item" onclick="openDataModal()"><div><strong>⚙️ Data, backup & templates</strong><span>Export, import, WhatsApp templates</span></div><span>→</span></button>
+    </div>
+  `, `<button class="btn" onclick="closeModal()">Close</button>`);
+}
+
+/* ---------- TO-DO ---------- */
+function todoWhen(x) {
+  if (!x.due) return "";
+  const t = localDateStr();
+  let d = fmtDate(x.due);
+  if (x.due === t) d = "Today";
+  else if (x.due === addDays(t, 1)) d = "Tomorrow";
+  else if (x.due === addDays(t, -1)) d = "Yesterday";
+  return d + (x.time ? " · " + x.time : "");
+}
+
+function renderTodoRow(x) {
+  const nowHM = new Date().toTimeString().slice(0, 5);
+  const overdue = !x.done && x.due && (x.due < localDateStr() || (x.due === localDateStr() && x.time && x.time < nowHM));
+  const dealer = x.dealerId ? state.dealers.find(d => d.id === x.dealerId) : null;
+  const sub = [todoWhen(x), (x.remind !== "" && x.remind != null && x.due && !x.done) ? "🔔" : "", dealer ? esc(dealer.name) : ""].filter(Boolean).join(" · ");
+  return `
+    <div class="todo ${x.done ? "done" : ""} ${overdue ? "overdue" : ""}">
+      <button class="todo-check" onclick="toggleTodo('${x.id}')" aria-label="Mark done">${x.done ? "✓" : ""}</button>
+      <div class="todo-main" onclick="openTodoModal('${x.id}')">
+        <div class="todo-title">${esc(x.title)}</div>
+        ${sub ? `<div class="todo-sub">${sub}</div>` : ""}
+      </div>
+    </div>`;
+}
+
+function renderTodoTab() {
+  const t = localDateStr();
+  const open = state.todos.filter(x => !x.done);
+  const done = state.todos.filter(x => x.done).sort((a, b) => (b.doneAt || "").localeCompare(a.doneAt || ""));
+  const key = x => (x.due || "9999-99-99") + (x.time || "00:00");
+  const sorted = [...open].sort((a, b) => key(a).localeCompare(key(b)));
+  const groups = [
+    ["Overdue", sorted.filter(x => x.due && x.due < t), "overdue"],
+    ["Today", sorted.filter(x => x.due === t), ""],
+    ["Upcoming", sorted.filter(x => x.due && x.due > t), ""],
+    ["Anytime", sorted.filter(x => !x.due), ""]
+  ].filter(g => g[1].length);
+  let html = `
+    <div class="quick-add">
+      <input id="quickTodo" placeholder="Add a task…" enterkeyhint="done" autocapitalize="sentences" autocomplete="off"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddTodo()}" />
+      <button onclick="quickAddTodo()">Add</button>
+    </div>`;
+  if (!groups.length && !done.length) {
+    html += `<div class="empty"><h3>Nothing to do</h3>Type a task above, or tap <strong>+</strong> to add one with a date and reminder.</div>`;
+  }
+  groups.forEach(g => {
+    html += `<div class="todo-hdr ${g[2]}">${g[0]} · ${g[1].length}</div><div class="todo-list">${g[1].map(renderTodoRow).join("")}</div>`;
+  });
+  if (done.length) {
+    html += `<div class="todo-list"><button class="todo-more" onclick="ui.showDone=!ui.showDone;renderContent()">${ui.showDone ? "▾" : "▸"} Done (${done.length})</button>
+      ${ui.showDone ? done.map(renderTodoRow).join("") + `<button class="todo-more" style="color:var(--danger)" onclick="clearDoneTodos()">Clear completed</button>` : ""}</div>`;
+  }
+  return html;
+}
+
+function quickAddTodo() {
+  const inp = document.getElementById("quickTodo");
+  const title = (inp.value || "").trim();
+  if (!title) return;
+  state.todos.push({ id: uid("td"), title, notes: "", due: "", time: "", remind: "", dealerId: "", done: false, createdAt: localDateStr() });
+  saveState();
+  renderNav(); renderKPIs(); renderContent();
+  const again = document.getElementById("quickTodo");
+  if (again) again.focus();
+}
+
+function toggleTodo(id) {
+  const x = state.todos.find(v => v.id === id);
+  if (!x) return;
+  x.done = !x.done;
+  x.doneAt = x.done ? new Date().toISOString() : "";
+  saveState();
+  render();
+}
+
+function clearDoneTodos() {
+  if (!confirm("Remove all completed tasks?")) return;
+  state.todos = state.todos.filter(x => !x.done);
+  saveState(); render();
+}
+
+function setTodoQuickDate(kind) {
+  const t = localDateStr();
+  const v = kind === "today" ? t : kind === "tomorrow" ? addDays(t, 1) : kind === "week" ? nextMondayStr() : "";
+  document.getElementById("tdDue").value = v;
+}
+
+function openTodoModal(id) {
+  const x = id ? state.todos.find(v => v.id === id) : null;
+  const dealers = [...state.dealers].sort((a, b) => a.name.localeCompare(b.name));
+  const remindOpts = [["", "No reminder"], ["0", "At the time"], ["10", "10 minutes before"], ["60", "1 hour before"], ["1440", "1 day before"]];
+  openModal(x ? "Edit To-Do" : "New To-Do", `
+    <div class="form-grid">
+      <div class="field"><label>Task *</label><input id="tdTitle" value="${esc(x?.title || "")}" placeholder="e.g. Call Shree Sai about PO" /></div>
+      <div class="field">
+        <label>Date</label>
+        <input id="tdDue" type="date" value="${esc(x?.due || "")}" />
+        <div class="quick-chips">
+          <button class="chip" onclick="setTodoQuickDate('today')">Today</button>
+          <button class="chip" onclick="setTodoQuickDate('tomorrow')">Tomorrow</button>
+          <button class="chip" onclick="setTodoQuickDate('week')">Next week</button>
+          <button class="chip" onclick="setTodoQuickDate('')">No date</button>
+        </div>
+      </div>
+      <div class="field"><label>Time (optional)</label><input id="tdTime" type="time" value="${esc(x?.time || "")}" /></div>
+      <div class="field"><label>Reminder</label>
+        <select id="tdRemind">${remindOpts.map(o => `<option value="${o[0]}" ${String(x?.remind ?? "") === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Needs a date. Uses 9:00 AM if no time is set.</div>
+      </div>
+      <div class="field"><label>Dealer (optional)</label>
+        <select id="tdDealer"><option value="">— None —</option>${dealers.map(d => `<option value="${d.id}" ${x?.dealerId === d.id ? "selected" : ""}>${esc(d.name)}${d.city ? " (" + esc(d.city) + ")" : ""}</option>`).join("")}</select>
+      </div>
+      <div class="field"><label>Note (optional)</label><textarea id="tdNotes" style="min-height:56px">${esc(x?.notes || "")}</textarea></div>
+    </div>
+  `, `
+    ${x ? `<button class="btn danger" style="margin-right:auto" onclick="deleteTodo('${x.id}')">Delete</button>` : ""}
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" id="tdSaveBtn">Save</button>
+  `);
+  document.getElementById("tdSaveBtn").onclick = () => {
+    const title = document.getElementById("tdTitle").value.trim();
+    if (!title) return toast("Please enter a task");
+    const due = document.getElementById("tdDue").value;
+    const remind = document.getElementById("tdRemind").value;
+    if (remind !== "" && !due) return toast("Pick a date to set a reminder");
+    const rec = x || { id: uid("td"), done: false, createdAt: localDateStr() };
+    Object.assign(rec, {
+      title, due,
+      time: document.getElementById("tdTime").value,
+      remind,
+      dealerId: document.getElementById("tdDealer").value,
+      notes: document.getElementById("tdNotes").value.trim()
+    });
+    if (!x) state.todos.push(rec);
+    saveState(); closeModal(); render();
+    toast(remind !== "" ? "Saved · reminder set 🔔" : "Saved");
+    try {
+      if (remind !== "" && window.AndroidBridge && AndroidBridge.notificationsEnabled && !AndroidBridge.notificationsEnabled()) {
+        AndroidBridge.requestNotificationPermission();
+      }
+    } catch (e) {}
+  };
+}
+
+function deleteTodo(id) {
+  if (!confirm("Delete this task?")) return;
+  state.todos = state.todos.filter(x => x.id !== id);
+  saveState(); closeModal(); render(); toast("Task deleted");
+}
+
+/* ---------- REMINDERS (native Android alarms) ---------- */
+function buildReminders() {
+  const now = Date.now();
+  const out = [];
+  (state.todos || []).forEach(x => {
+    if (x.done || !x.due || x.remind === "" || x.remind == null) return;
+    const [y, m, d] = x.due.split("-").map(Number);
+    const [hh, mm] = (x.time || "09:00").split(":").map(Number);
+    const at = new Date(y, m - 1, d, hh, mm).getTime() - Number(x.remind) * 60000;
+    if (!(at > now)) return;
+    const dealer = x.dealerId ? state.dealers.find(v => v.id === x.dealerId) : null;
+    const body = [todoWhen(x), dealer ? dealer.name : "", x.notes || ""].filter(Boolean).join(" · ");
+    out.push({ id: x.id, title: x.title, body: body || "To-do reminder", at });
+  });
+  return out;
+}
+
+function syncReminders() {
+  try {
+    if (window.AndroidBridge && AndroidBridge.setReminders) AndroidBridge.setReminders(JSON.stringify(buildReminders()));
+  } catch (e) {}
+}
+
+function testReminder() {
+  closeModal();
+  try {
+    if (window.AndroidBridge && AndroidBridge.testReminder) {
+      if (AndroidBridge.notificationsEnabled && !AndroidBridge.notificationsEnabled()) AndroidBridge.requestNotificationPermission();
+      AndroidBridge.testReminder();
+      toast("Test reminder in 10 seconds — you can leave the app");
+      return;
+    }
+  } catch (e) {}
+  toast("Reminders work in the Android app only");
+}
+
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { syncReminders(); render(); } });
+setTimeout(syncReminders, 800);
+
+/* ---------- KEYBOARD / VIEWPORT FIX ---------- */
+(function () {
+  let maxH = 0;
+  function sync() {
+    const vv = window.visualViewport;
+    const h = Math.round(vv ? vv.height : window.innerHeight);
+    maxH = Math.max(maxH, h);
+    document.documentElement.style.setProperty("--vvh", h + "px");
+    document.body.classList.toggle("kb-open", maxH - h > 150);
+  }
+  window.addEventListener("resize", sync);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", sync);
+  window.addEventListener("orientationchange", () => { maxH = 0; setTimeout(sync, 300); });
+  document.addEventListener("DOMContentLoaded", sync);
+  document.addEventListener("focusin", (e) => {
+    const t = e.target;
+    if (!t || !/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+    setTimeout(() => { try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) {} }, 320);
+  });
+  sync();
+})();
+
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  saveState();
+  applyTheme();
+}
+
+function getDealer(id) {
+  return state.dealers.find(d => d.id === id) || { id: "", name: "Unassigned Dealer", contact: "", phone: "", city: "" };
+}
+
+function getCities() {
+  const set = new Set(state.dealers.map(d => (d.city || "").trim()).filter(Boolean));
+  return ["ALL", ...Array.from(set).sort()];
+}
+
+function waLink(phone, text) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  const num = digits.length === 10 ? "91" + digits : digits;
+  const msg = encodeURIComponent(text || "");
+  return num ? `https://wa.me/${num}?text=${msg}` : `https://wa.me/?text=${msg}`;
+}
+
+function fillTemplate(tpl, vars) {
+  return String(tpl || "").replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
+}
+
+function dueBadge(dateStr) {
+  if (!dateStr) return `<span class="badge">No Date</span>`;
+  const diff = daysBetween(dateStr, localDateStr());
+  if (diff > 0) return `<span class="badge danger">Overdue ${diff}d</span>`;
+  if (diff === 0) return `<span class="badge warn">Due Today</span>`;
+  return `<span class="badge ok">In ${Math.abs(diff)}d (${fmtDate(dateStr)})</span>`;
+}
+
+function paymentAgeingDays(p) {
+  const ref = p.dueDate || p.invoiceDate;
+  const d = daysBetween(ref, localDateStr());
+  return Math.max(0, d);
+}
+
+function paymentBucket(p) {
+  const d = paymentAgeingDays(p);
+  if (d > 60) return "60+";
+  if (d > 30) return "31-60";
+  return "0-30";
+}
+
+function matchesSearch(rec, dealer, query) {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  const hay = [
+    dealer.name, dealer.contact, dealer.city, dealer.phone,
+    rec.customer, rec.product, rec.poNo, rec.soNo, rec.invoiceNo,
+    rec.blocker, rec.stage, rec.type,
+    (rec.remarks || []).map(r => r.text).join(" ")
+  ].join(" ").toLowerCase();
+  return hay.includes(q);
+}
+
+function getDueCounts() {
+  const t = localDateStr();
+  const ordersDue = state.orders.filter(o => !["Won", "Lost"].includes(o.stage) && o.nextDate && o.nextDate <= t).length;
+  const bookingsDue = state.bookings.filter(b => b.status !== "Booked" && b.nextDate && b.nextDate <= t).length;
+  const payDue = state.payments.filter(p => (p.amount - p.paid) > 0 && p.nextDate && p.nextDate <= t).length;
+  const todosDue = (state.todos || []).filter(x => !x.done && x.due && x.due <= t).length;
+  return { totalDue: ordersDue + bookingsDue + payDue + todosDue, ordersDue, bookingsDue, payDue, todosDue };
+}
+
+function renderNav() {
+  const counts = getDueCounts();
+  const openOrders = state.orders.filter(o => !["Won", "Lost"].includes(o.stage)).length;
+  const pendingBookings = state.bookings.filter(b => b.status !== "Booked").length;
+  const openPay = state.payments.filter(p => (p.amount - p.paid) > 0).length;
+
+  const tabs = [
+    { id: "today", label: "Today", ico: "⚡", count: counts.totalDue, alert: counts.totalDue > 0 },
+    { id: "todo", label: "To-Do", ico: "✅", count: state.todos.filter(x => !x.done).length, alert: state.todos.some(x => !x.done && x.due && x.due < localDateStr()) },
+    { id: "orders", label: "Order Follow-up", short: "Orders", ico: "📦", count: openOrders },
+    { id: "bookings", label: "Pending Booking", short: "Booking", ico: "📝", count: pendingBookings },
+    { id: "payments", label: "Service Payments", short: "Payments", ico: "💰", count: openPay }
+  ];
+
+  document.getElementById("desktopNav").innerHTML = tabs.map(t => `
+    <button class="nav-tab ${ui.tab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">
+      <span>${t.ico}</span> ${t.label}
+      <span class="nav-pill ${t.alert ? "alert" : ""}">${t.count}</span>
+    </button>
+  `).join("");
+
+  document.getElementById("bottomNav").innerHTML = tabs.map(t => `
+    <button class="bnav-btn ${ui.tab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">
+      <span class="bnav-ico">${t.ico}</span>
+      <span>${t.short || t.label}</span>
+      ${t.count > 0 && t.id === "today" ? `<span class="bnav-badge">${t.count}</span>` : ""}
+    </button>
+  `).join("");
+}
+
+function switchTab(tab) {
+  ui.tab = tab;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderBackupBanner() {
+  const el = document.getElementById("backupBanner");
+  const totalRecords = state.orders.length + state.bookings.length + state.payments.length;
+  if (totalRecords === 0) { el.innerHTML = ""; return; }
+  const daysSince = state.lastBackupAt ? daysBetween(state.lastBackupAt.slice(0, 10), localDateStr()) : 999;
+  if (daysSince < BACKUP_REMINDER_DAYS || state.backupSnoozedOn === localDateStr()) { el.innerHTML = ""; return; }
+  const msg = state.lastBackupAt
+    ? `Last JSON backup was <strong>${daysSince} days ago</strong>. Save a copy to keep your data safe.`
+    : `You haven't exported a JSON backup yet. Save a quick backup to protect your offline data.`;
+  el.innerHTML = `
+    <div class="banner">
+      <div>⚠️ ${msg}</div>
+      <div class="banner-actions">
+        <button class="btn-xs brand" onclick="exportJsonBackup()">Export JSON</button>
+        <button class="btn-xs" onclick="dismissBackupToday()">Later</button>
+      </div>
+    </div>
+  `;
+}
+
+function dismissBackupToday() {
+  state.backupSnoozedOn = localDateStr();
+  saveState();
+  renderBackupBanner();
+}
+
+function renderKPIs() {
+  const el = document.getElementById("kpiGrid");
+  if (!el) return;
+  const openOrders = state.orders.filter(o => !["Won", "Lost"].includes(o.stage));
+  const pendBook = state.bookings.filter(b => b.status !== "Booked");
+  const openPay = state.payments.filter(p => (p.amount - p.paid) > 0);
+  const sum = (arr, f) => arr.reduce((s, x) => s + (f(x) || 0), 0);
+  let html = "";
+  if (ui.tab === "today") {
+    const c = getDueCounts();
+    html = c.totalDue ? `<b>${c.totalDue}</b> to do today or overdue` : "All caught up for today";
+  } else if (ui.tab === "todo") {
+    const open = state.todos.filter(x => !x.done);
+    const od = open.filter(x => x.due && x.due < localDateStr()).length;
+    html = `<b>${open.length}</b> open${od ? ` · <span style="color:var(--danger)">${od} overdue</span>` : ""}`;
+  } else if (ui.tab === "orders") {
+    html = `<b>${openOrders.length}</b> open · ${fmtCompactINR(sum(openOrders, o => Number(o.value)))}`;
+  } else if (ui.tab === "bookings") {
+    html = `<b>${pendBook.length}</b> waiting · ${fmtCompactINR(sum(pendBook, b => Number(b.value)))}`;
+  } else {
+    html = `<b>${openPay.length}</b> open · ${fmtCompactINR(sum(openPay, p => Number(p.amount) - Number(p.paid)))} due`;
+  }
+  el.innerHTML = html;
+}
+
+function renderToolbar() {
+  if (ui.tab === "todo") { document.getElementById("toolbar").innerHTML = ""; document.getElementById("toolbar").style.display = "none"; return; }
+  document.getElementById("toolbar").style.display = "";
+  const cities = getCities();
+  if (!cities.includes(ui.city)) ui.city = "ALL";
+  let chips = "";
+
+  if (ui.tab === "today") {
+    chips = [
+      { k: "due", l: "Overdue & Today" },
+      { k: "upcoming", l: "Upcoming (Next 3 Days)" },
+      { k: "all", l: "All Active" }
+    ].map(c => `<button class="chip ${ui.todayFilter === c.k ? "active" : ""}" onclick="ui.todayFilter='${c.k}';render()">${c.l}</button>`).join("");
+  } else if (ui.tab === "orders") {
+    const typeChips = ["ALL", "Sales", "Service"].map(v =>
+      `<button class="chip ${ui.orderType === v ? "active" : ""}" onclick="ui.orderType='${v}';render()">${v === "ALL" ? "All Types" : v}</button>`
+    ).join("");
+    const stChips = ["ACTIVE", ...ORDER_STAGES, "ALL"].map(v =>
+      `<button class="chip ${ui.orderStage === v ? "active" : ""}" onclick="ui.orderStage='${esc(v)}';render()">${v === "ACTIVE" ? "Active" : (v === "ALL" ? "All Stages" : v)}</button>`
+    ).join("");
+    chips = typeChips + `<span style="width:1px;background:var(--border);margin:2px 2px"></span>` + stChips;
+  } else if (ui.tab === "bookings") {
+    chips = ["Pending", "Booked", "ALL"].map(v =>
+      `<button class="chip ${ui.bookingStatus === v ? "active" : ""}" onclick="ui.bookingStatus='${v}';render()">${v === "ALL" ? "All POs" : v}</button>`
+    ).join("");
+  } else if (ui.tab === "payments") {
+    chips = [
+      { k: "OPEN", l: "Pending Dues" },
+      { k: "0-30", l: "0–30 Days" },
+      { k: "31-60", l: "31–60 Days" },
+      { k: "60+", l: "60+ Days" },
+      { k: "PAID", l: "Paid" },
+      { k: "ALL", l: "All Invoices" }
+    ].map(c => `<button class="chip ${ui.paymentFilter === c.k ? "active" : ""}" onclick="ui.paymentFilter='${c.k}';render()">${c.l}</button>`).join("");
+  }
+
+  const filtered = ui.city !== "ALL" ||
+    (ui.tab === "today" && ui.todayFilter !== "due") ||
+    (ui.tab === "orders" && (ui.orderType !== "ALL" || ui.orderStage !== "ACTIVE")) ||
+    (ui.tab === "bookings" && ui.bookingStatus !== "Pending") ||
+    (ui.tab === "payments" && ui.paymentFilter !== "OPEN");
+  document.getElementById("toolbar").innerHTML = `
+    <div class="toolbar-row">
+      <input class="search-input" type="search" placeholder="Search…" value="${esc(ui.search)}" oninput="ui.search=this.value;renderContent()" />
+      <button class="filter-btn ${filtered ? "on" : ""}" onclick="ui.showFilters=!ui.showFilters;renderToolbar()">Filter ${ui.showFilters ? "▴" : "▾"}</button>
+    </div>
+    ${ui.showFilters ? `<div class="filter-panel">
+      <select class="select-input" onchange="ui.city=this.value;renderToolbar();renderContent()">
+        ${cities.map(c => `<option value="${esc(c)}" ${ui.city === c ? "selected" : ""}>${c === "ALL" ? "All Cities" : esc(c)}</option>`).join("")}
+      </select>
+      <div class="chip-bar">${chips}</div>
+    </div>` : ""}
+  `;
+}
+
+function getRemarkBlock(id, remarks) {
+  const list = Array.isArray(remarks) ? remarks : [];
+  if (list.length === 0) return "";
+  const latest = list[list.length - 1];
+  const isOpen = !!ui.expanded[id];
+  const historyHtml = list.length > 1 ? `
+    <div class="timeline ${isOpen ? "open" : ""}" id="tl_${esc(id)}">
+      ${[...list].reverse().map(r => `
+        <div class="tl-item"><span class="tl-date">${fmtDate(r.date)}</span><span>${esc(r.text)}</span></div>
+      `).join("")}
+    </div>
+  ` : "";
+  return `
+    <div class="last-remark"><span class="dt">${fmtDate(latest.date)}</span>${esc(latest.text)}</div>
+    ${historyHtml}
+  `;
+}
+
+function toggleHistory(id) {
+  ui.expanded[id] = !ui.expanded[id];
+  renderContent();
+}
+
+function snooze(kind, id, mode) {
+  const coll = kind === "order" ? state.orders : (kind === "booking" ? state.bookings : state.payments);
+  const item = coll.find(x => x.id === id);
+  if (!item) return;
+  const base = (item.nextDate && item.nextDate > localDateStr()) ? item.nextDate : localDateStr();
+  item.nextDate = mode === "mon" ? nextMondayStr() : addDays(base, Number(mode));
+  saveState();
+  toast(`Follow-up moved to ${fmtDate(item.nextDate)}`);
+  render();
+}
+
+function renderOrderCard(o, showTabTag = false) {
+  const d = getDealer(o.dealerId);
+  const waMsg = fillTemplate(state.templates.order, {
+    dealer: d.name, contact: d.contact || "Sir", type: o.type,
+    product: o.product || "enquiry", amount: fmtINR(o.value)
+  });
+  const stageClass = o.stage === "Hot / Closing" ? "danger" : (o.stage === "Won" ? "ok" : (o.stage === "On Hold" ? "warn" : "info"));
+  const remarksCount = (o.remarks || []).length;
+  return `
+    <div class="record-card">
+      <div class="record-top">
+        <div>
+          <div class="record-title">${esc(o.product || "Order Enquiry")}</div>
+          <div class="record-sub">${o.customer ? `End-user: ${esc(o.customer)}` : ""}${showTabTag ? ` · <strong>${esc(d.name)}</strong>` : ""}</div>
+        </div>
+        <div class="record-amount">${fmtINR(o.value)}</div>
+      </div>
+      <div class="badges">
+        ${showTabTag ? `<span class="badge brand">Order Follow-up</span>` : ""}
+        <span class="badge ${o.type === "Service" ? "warn" : "info"}">${esc(o.type)}</span>
+        <span class="badge ${stageClass}">${esc(o.stage)}</span>
+        ${!["Won", "Lost"].includes(o.stage) ? dueBadge(o.nextDate) : ""}
+      </div>
+      ${getRemarkBlock(o.id, o.remarks)}
+      <div class="actions-row">
+        ${d.phone ? `<a class="btn-xs call" href="tel:${esc(String(d.phone).replace(/[^\d+]/g, ''))}">📞 Call</a>` : ""}
+        <a class="btn-xs wa" href="${waLink(d.phone, waMsg)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <button class="btn-xs brand" onclick="openRemarkModal('order','${o.id}')">+ Remark</button>
+        ${!["Won", "Lost"].includes(o.stage) ? `
+          <button class="btn-xs" onclick="snooze('order','${o.id}',1)">+1d</button>
+          <button class="btn-xs" onclick="snooze('order','${o.id}',3)">+3d</button>
+          <button class="btn-xs" onclick="snooze('order','${o.id}','mon')">Next Mon</button>
+          <button class="btn-xs ok" onclick="openMoveToBookingModal('${o.id}')">🏆 Won → Booking</button>
+        ` : ""}
+        ${remarksCount > 1 ? `<button class="btn-xs" onclick="toggleHistory('${o.id}')">History (${remarksCount})</button>` : ""}
+        <button class="btn-xs" onclick="openOrderModal('${o.id}')">Edit</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderBookingCard(b, showTabTag = false) {
+  const d = getDealer(b.dealerId);
+  const daysPend = daysBetween(b.poDate, localDateStr());
+  const waMsg = fillTemplate(state.templates.booking, {
+    dealer: d.name, contact: d.contact || "Sir", poNo: b.poNo || "-",
+    amount: fmtINR(b.value), blocker: b.blocker || "pending details"
+  });
+  const remarksCount = (b.remarks || []).length;
+  return `
+    <div class="record-card">
+      <div class="record-top">
+        <div>
+          <div class="record-title">${esc(b.product || "Received PO")}</div>
+          <div class="record-sub">PO: <strong>${esc(b.poNo || "-")}</strong> (${fmtDate(b.poDate)})${b.customer ? ` · ${esc(b.customer)}` : ""}${showTabTag ? ` · <strong>${esc(d.name)}</strong>` : ""}</div>
+        </div>
+        <div class="record-amount">${fmtINR(b.value)}</div>
+      </div>
+      <div class="badges">
+        ${showTabTag ? `<span class="badge warn">Pending Booking</span>` : ""}
+        ${b.status === "Booked"
+          ? `<span class="badge ok">Booked · SO: ${esc(b.soNo || "-")} (${fmtDate(b.soDate)})</span>`
+          : `<span class="badge ${daysPend >= 7 ? "danger" : "warn"}">${daysPend}d Pending</span>
+             <span class="badge info">Advance: ${esc(b.advanceStatus || "No")}</span>
+             <span class="badge danger">${esc(b.blocker || "Pending")}</span>
+             ${dueBadge(b.nextDate)}`
+        }
+      </div>
+      ${getRemarkBlock(b.id, b.remarks)}
+      <div class="actions-row">
+        ${d.phone ? `<a class="btn-xs call" href="tel:${esc(String(d.phone).replace(/[^\d+]/g, ''))}">📞 Call</a>` : ""}
+        <a class="btn-xs wa" href="${waLink(d.phone, waMsg)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <button class="btn-xs brand" onclick="openRemarkModal('booking','${b.id}')">+ Remark</button>
+        ${b.status !== "Booked" ? `
+          <button class="btn-xs" onclick="snooze('booking','${b.id}',1)">+1d</button>
+          <button class="btn-xs" onclick="snooze('booking','${b.id}',3)">+3d</button>
+          <button class="btn-xs" onclick="snooze('booking','${b.id}','mon')">Next Mon</button>
+          <button class="btn-xs ok" onclick="openMarkBookedModal('${b.id}')">✓ Mark Booked</button>
+        ` : ""}
+        ${remarksCount > 1 ? `<button class="btn-xs" onclick="toggleHistory('${b.id}')">History (${remarksCount})</button>` : ""}
+        <button class="btn-xs" onclick="openBookingModal('${b.id}')">Edit</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPaymentCard(p, showTabTag = false) {
+  const d = getDealer(p.dealerId);
+  const balance = Math.max(0, (Number(p.amount) || 0) - (Number(p.paid) || 0));
+  const pct = p.amount > 0 ? Math.min(100, Math.round((p.paid / p.amount) * 100)) : 0;
+  const age = paymentAgeingDays(p);
+  const bucket = paymentBucket(p);
+  const waMsg = fillTemplate(state.templates.payment, {
+    dealer: d.name, contact: d.contact || "Sir", invoiceNo: p.invoiceNo || "-",
+    balance: fmtINR(balance), dueDate: fmtDate(p.dueDate), days: age
+  });
+  const remarksCount = (p.remarks || []).length;
+  return `
+    <div class="record-card">
+      <div class="record-top">
+        <div>
+          <div class="record-title">Inv: ${esc(p.invoiceNo || "-")}</div>
+          <div class="record-sub">${fmtDate(p.invoiceDate)} · Due ${fmtDate(p.dueDate)}${p.customer ? ` · ${esc(p.customer)}` : ""}${showTabTag ? ` · <strong>${esc(d.name)}</strong>` : ""}</div>
+        </div>
+        <div class="record-amount" style="color:${balance > 0 ? "var(--danger)" : "var(--ok)"}">
+          ${balance > 0 ? fmtINR(balance) : "PAID"}
+          <div style="font-size:11px;color:var(--muted);font-weight:600">of ${fmtINR(p.amount)}</div>
+        </div>
+      </div>
+      <div class="pay-bar"><div style="width:${pct}%"></div></div>
+      <div class="badges">
+        ${showTabTag ? `<span class="badge danger">Service Payment</span>` : ""}
+        <span class="badge">Paid: ${fmtINR(p.paid)} (${pct}%)</span>
+        ${balance > 0
+          ? `<span class="badge ${bucket === "60+" ? "danger" : (bucket === "31-60" ? "warn" : "ok")}">Ageing: ${bucket}d (${age}d)</span>${dueBadge(p.nextDate)}`
+          : `<span class="badge ok">Settled</span>`
+        }
+      </div>
+      ${getRemarkBlock(p.id, p.remarks)}
+      <div class="actions-row">
+        ${d.phone ? `<a class="btn-xs call" href="tel:${esc(String(d.phone).replace(/[^\d+]/g, ''))}">📞 Call</a>` : ""}
+        <a class="btn-xs wa" href="${waLink(d.phone, waMsg)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <button class="btn-xs brand" onclick="openRemarkModal('payment','${p.id}')">+ Remark</button>
+        ${balance > 0 ? `
+          <button class="btn-xs" onclick="snooze('payment','${p.id}',1)">+1d</button>
+          <button class="btn-xs" onclick="snooze('payment','${p.id}',3)">+3d</button>
+          <button class="btn-xs" onclick="snooze('payment','${p.id}','mon')">Next Mon</button>
+          <button class="btn-xs ok" onclick="openRecordPaymentModal('${p.id}')">₹ Record Payment</button>
+        ` : ""}
+        ${remarksCount > 1 ? `<button class="btn-xs" onclick="toggleHistory('${p.id}')">History (${remarksCount})</button>` : ""}
+        <button class="btn-xs" onclick="openPaymentModal('${p.id}')">Edit</button>
+      </div>
+    </div>
+  `;
+}
+
+function groupByDealer(items, valueFn, renderItemFn) {
+  const map = new Map();
+  for (const item of items) {
+    const key = item.dealerId || "_none";
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(item);
+  }
+  const groups = Array.from(map.entries()).map(([dealerId, list]) => {
+    const dealer = getDealer(dealerId);
+    const total = list.reduce((s, it) => s + valueFn(it), 0);
+    list.sort((a, b) => (a.nextDate || "9999-99-99").localeCompare(b.nextDate || "9999-99-99"));
+    return { dealer, list, total };
+  }).sort((a, b) => b.total - a.total);
+
+  return groups.map(g => `
+    <section class="dealer-group">
+      <div class="dealer-hdr">
+        <div class="dealer-title-wrap">
+          <button class="dealer-link" onclick="openDealer360('${g.dealer.id}')">🏢 ${esc(g.dealer.name)} <span style="font-size:11px;color:var(--brand)">360°</span></button>
+          <div class="dealer-meta">${esc(g.dealer.contact || "No contact")}${g.dealer.city ? ` · ${esc(g.dealer.city)}` : ""}${g.dealer.phone ? ` · ${esc(g.dealer.phone)}` : ""}</div>
+        </div>
+        <div class="dealer-total">
+          <div class="dealer-amt">${fmtINR(g.total)}</div>
+          <div class="dealer-count">${g.list.length} item${g.list.length > 1 ? "s" : ""}</div>
+        </div>
+      </div>
+      ${g.list.map(renderItemFn).join("")}
+    </section>
+  `).join("");
+}
+
+function getFilteredOrders() {
+  return state.orders.filter(o => {
+    const d = getDealer(o.dealerId);
+    if (ui.city !== "ALL" && (d.city || "") !== ui.city) return false;
+    if (ui.orderType !== "ALL" && o.type !== ui.orderType) return false;
+    if (ui.orderStage === "ACTIVE" && ["Won", "Lost"].includes(o.stage)) return false;
+    if (ui.orderStage !== "ACTIVE" && ui.orderStage !== "ALL" && o.stage !== ui.orderStage) return false;
+    return matchesSearch(o, d, ui.search);
+  });
+}
+
+function getFilteredBookings() {
+  return state.bookings.filter(b => {
+    const d = getDealer(b.dealerId);
+    if (ui.city !== "ALL" && (d.city || "") !== ui.city) return false;
+    if (ui.bookingStatus !== "ALL" && b.status !== ui.bookingStatus) return false;
+    return matchesSearch(b, d, ui.search);
+  });
+}
+
+function getFilteredPayments() {
+  return state.payments.filter(p => {
+    const d = getDealer(p.dealerId);
+    const bal = (Number(p.amount) || 0) - (Number(p.paid) || 0);
+    if (ui.city !== "ALL" && (d.city || "") !== ui.city) return false;
+    if (ui.paymentFilter === "OPEN" && bal <= 0) return false;
+    if (ui.paymentFilter === "PAID" && bal > 0) return false;
+    if (["0-30", "31-60", "60+"].includes(ui.paymentFilter)) {
+      if (bal <= 0 || paymentBucket(p) !== ui.paymentFilter) return false;
+    }
+    return matchesSearch(p, d, ui.search);
+  });
+}
+
+function renderContent() {
+  const area = document.getElementById("contentArea");
+  const t = localDateStr();
+  const plus3 = addDays(t, 3);
+
+  if (ui.tab === "todo") { area.innerHTML = renderTodoTab(); return; }
+
+  if (ui.tab === "today") {
+    const items = [];
+    const matchToday = (dt) => {
+      if (ui.todayFilter === "all") return true;
+      if (ui.todayFilter === "due") return dt && dt <= t;
+      return dt && dt > t && dt <= plus3;
+    };
+    state.orders.filter(o => !["Won", "Lost"].includes(o.stage)).forEach(o => {
+      const d = getDealer(o.dealerId);
+      if (ui.city !== "ALL" && (d.city || "") !== ui.city) return;
+      if (!matchToday(o.nextDate) || !matchesSearch(o, d, ui.search)) return;
+      items.push({ date: o.nextDate || "9999-99-99", kind: "order", rec: o });
+    });
+    state.bookings.filter(b => b.status !== "Booked").forEach(b => {
+      const d = getDealer(b.dealerId);
+      if (ui.city !== "ALL" && (d.city || "") !== ui.city) return;
+      if (!matchToday(b.nextDate) || !matchesSearch(b, d, ui.search)) return;
+      items.push({ date: b.nextDate || "9999-99-99", kind: "booking", rec: b });
+    });
+    state.payments.filter(p => (p.amount - p.paid) > 0).forEach(p => {
+      const d = getDealer(p.dealerId);
+      if (ui.city !== "ALL" && (d.city || "") !== ui.city) return;
+      if (!matchToday(p.nextDate) || !matchesSearch(p, d, ui.search)) return;
+      items.push({ date: p.nextDate || "9999-99-99", kind: "payment", rec: p });
+    });
+    state.todos.filter(x => !x.done).forEach(x => {
+      const d = x.dealerId ? getDealer(x.dealerId) : null;
+      if (ui.city !== "ALL" && (!d || (d.city || "") !== ui.city)) return;
+      if (!matchToday(x.due)) return;
+      if (ui.search && !(`${x.title} ${x.notes || ""} ${d ? d.name : ""}`).toLowerCase().includes(ui.search.toLowerCase())) return;
+      items.push({ date: x.due || "9999-99-99", kind: "todo", rec: x });
+    });
+    items.sort((a, b) => a.date.localeCompare(b.date));
+    if (!items.length) {
+      area.innerHTML = `<div class="empty"><h3>All clear for this view!</h3>No matching follow-ups right now. Switch tabs or tap <strong>+ Add</strong> to log a new follow-up.</div>`;
+      return;
+    }
+    area.innerHTML = `<section class="dealer-group">${items.map(x =>
+      x.kind === "todo" ? renderTodoRow(x.rec)
+        : x.kind === "order" ? renderOrderCard(x.rec, true)
+        : (x.kind === "booking" ? renderBookingCard(x.rec, true) : renderPaymentCard(x.rec, true))
+    ).join("")}</section>`;
+    return;
+  }
+
+  if (ui.tab === "orders") {
+    const list = getFilteredOrders();
+    area.innerHTML = list.length
+      ? groupByDealer(list, o => Number(o.value) || 0, o => renderOrderCard(o, false))
+      : `<div class="empty"><h3>No order follow-ups found</h3>Try clearing filters or tap <strong>+ Add</strong> to create one.</div>`;
+    return;
+  }
+
+  if (ui.tab === "bookings") {
+    const list = getFilteredBookings();
+    area.innerHTML = list.length
+      ? groupByDealer(list, b => Number(b.value) || 0, b => renderBookingCard(b, false))
+      : `<div class="empty"><h3>No pending bookings found</h3>Mark an order as Won or tap <strong>+ Add</strong> to add a received PO.</div>`;
+    return;
+  }
+
+  if (ui.tab === "payments") {
+    const list = getFilteredPayments();
+    area.innerHTML = list.length
+      ? groupByDealer(list, p => Math.max(0, (Number(p.amount) || 0) - (Number(p.paid) || 0)), p => renderPaymentCard(p, false))
+      : `<div class="empty"><h3>No service invoices found</h3>Try another ageing filter or tap <strong>+ Add</strong> to log an invoice.</div>`;
+  }
+}
+
+function render() {
+  applyTheme();
+  renderNav();
+  renderBackupBanner();
+  renderKPIs();
+  renderToolbar();
+  renderContent();
+}
+
+/* ---------- MODALS ---------- */
+function openModal(title, bodyHtml, footerHtml = "") {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = bodyHtml;
+  document.getElementById("modalFooter").innerHTML = footerHtml;
+  document.getElementById("modalBackdrop").classList.add("open");
+  document.getElementById("modalBody").scrollTop = 0;
+  document.querySelectorAll("#modalBody input:not([type]), #modalBody input[type=text]").forEach(el => {
+    el.setAttribute("autocomplete", "off");
+    const words = /^(dlName|dlCity|dlContact|orCustomer|bkCustomer|pyCustomer)$/.test(el.id);
+    el.setAttribute("autocapitalize", words ? "words" : "sentences");
+    el.setAttribute("enterkeyhint", "next");
+  });
+  document.querySelectorAll("#modalBody input[type=number]").forEach(el => el.setAttribute("inputmode", "decimal"));
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+  if (!document.getElementById("modalBackdrop").classList.contains("open")) return;
+  const btn = document.querySelector("#modalFooter .btn.primary");
+  if (btn && e.target.closest("#modalBody")) { e.preventDefault(); e.target.blur(); btn.click(); }
+});
+
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.remove("open");
+}
+
+function dealerOptionsHtml(selectedId) {
+  const placeholder = state.dealers.length === 0 || !selectedId
+    ? `<option value="" ${!selectedId ? "selected" : ""}>-- Select Dealer --</option>`
+    : "";
+  const opts = state.dealers.map(d =>
+    `<option value="${esc(d.id)}" ${d.id === selectedId ? "selected" : ""}>${esc(d.name)}${d.city ? ` (${esc(d.city)})` : ""}</option>`
+  ).join("");
+  return placeholder + opts + `<option value="__NEW__">+ Add New Dealer...</option>`;
+}
+
+function handleDealerSelectChange(sel) {
+  if (sel.value !== "__NEW__") return;
+  const bodyEl = document.getElementById("modalBody");
+  const draftTitle = document.getElementById("modalTitle").textContent;
+  const draftBody = bodyEl.innerHTML;
+  const draftFooter = document.getElementById("modalFooter").innerHTML;
+  const draftVals = {};
+  bodyEl.querySelectorAll("input, select, textarea").forEach(el => { if (el.id) draftVals[el.id] = el.value; });
+  const selId = sel.id;
+  const restore = (newDealer) => {
+    openModal(draftTitle, draftBody, draftFooter);
+    Object.entries(draftVals).forEach(([k, v]) => {
+      const el = document.getElementById(k);
+      if (el && k !== selId) el.value = v;
+    });
+    const restored = document.getElementById(selId);
+    if (!restored) return;
+    if (newDealer) {
+      const opt = document.createElement("option");
+      opt.value = newDealer.id;
+      opt.textContent = newDealer.name + (newDealer.city ? ` (${newDealer.city})` : "");
+      restored.insertBefore(opt, restored.firstChild);
+      restored.value = newDealer.id;
+    } else {
+      restored.selectedIndex = 0;
+    }
+  };
+  window.__dealerCancel = () => { window.__dealerCancel = null; restore(null); };
+  openDealerModal(null, (newDealer) => { window.__dealerCancel = null; restore(newDealer); });
+}
+
+function cancelDealerModal() {
+  if (window.__dealerCancel) window.__dealerCancel(); else closeModal();
+}
+
+function deleteDealer(id) {
+  const used = state.orders.filter(x => x.dealerId === id).length
+    + state.bookings.filter(x => x.dealerId === id).length
+    + state.payments.filter(x => x.dealerId === id).length;
+  if (used > 0) return toast(`Cannot delete: ${used} entries linked. Delete or reassign them first`);
+  if (!confirm("Delete this dealer?")) return;
+  state.dealers = state.dealers.filter(x => x.id !== id);
+  saveState(); closeModal(); render(); toast("Dealer deleted");
+}
+
+function openAddForCurrentTab() {
+  if (ui.tab === "todo") return openTodoModal(null);
+  if (ui.tab === "bookings") return openBookingModal(null);
+  if (ui.tab === "payments") return openPaymentModal(null);
+  if (ui.tab === "orders") return openOrderModal(null);
+  openModal("Add New", `
+    <div class="menu-list">
+      <button class="menu-item" onclick="openTodoModal(null)"><div><strong>✅ To-Do</strong><span>Task with optional date & reminder</span></div><span>→</span></button>
+      <button class="menu-item" onclick="openOrderModal(null)"><div><strong>📦 Order Follow-up</strong><span>Sales or Service enquiry, quote & stage</span></div><span>→</span></button>
+      <button class="menu-item" onclick="openBookingModal(null)"><div><strong>📝 Pending for Booking</strong><span>PO received but awaiting SO / booking</span></div><span>→</span></button>
+      <button class="menu-item" onclick="openPaymentModal(null)"><div><strong>💰 Service Payment Invoice</strong><span>Track invoice dues, partial payments & ageing</span></div><span>→</span></button>
+      <button class="menu-item" onclick="openDealerModal(null)"><div><strong>🏢 New Dealer</strong><span>Add dealer name, contact, phone & city</span></div><span>→</span></button>
+    </div>
+  `, `<button class="btn" onclick="closeModal()">Close</button>`);
+}
+
+function openDealerModal(dealerId, onSavedCb) {
+  const d = dealerId ? state.dealers.find(x => x.id === dealerId) : null;
+  openModal(d ? "Edit Dealer" : "Add Dealer", `
+    <div class="form-grid cols-2">
+      <div class="field"><label>Dealer Name *</label><input id="dlName" value="${esc(d?.name || "")}" placeholder="e.g. Shree Sai Enterprises" /></div>
+      <div class="field"><label>City / Territory</label><input id="dlCity" value="${esc(d?.city || "")}" placeholder="e.g. Thane" /></div>
+      <div class="field"><label>Contact Person</label><input id="dlContact" value="${esc(d?.contact || "")}" placeholder="e.g. Rajesh Mehta" /></div>
+      <div class="field"><label>Phone / WhatsApp</label><input id="dlPhone" type="tel" value="${esc(d?.phone || "")}" placeholder="10-digit mobile" /></div>
+    </div>
+  `, `
+    ${d ? `<button class="btn danger" style="margin-right:auto" onclick="deleteDealer('${d.id}')">Delete</button>` : ""}
+    <button class="btn" onclick="cancelDealerModal()">Cancel</button>
+    <button class="btn primary" id="dlSaveBtn">Save Dealer</button>
+  `);
+  document.getElementById("dlSaveBtn").onclick = () => {
+    const name = document.getElementById("dlName").value.trim();
+    if (!name) return toast("Dealer name is required");
+    if (state.dealers.some(x => x.id !== (d && d.id) && x.name.trim().toLowerCase() === name.toLowerCase())) {
+      return toast("A dealer with this name already exists");
+    }
+    const rec = {
+      id: d ? d.id : uid("d"),
+      name,
+      city: document.getElementById("dlCity").value.trim(),
+      contact: document.getElementById("dlContact").value.trim(),
+      phone: document.getElementById("dlPhone").value.trim()
+    };
+    if (d) Object.assign(d, rec); else state.dealers.push(rec);
+    saveState();
+    toast("Dealer saved");
+    if (onSavedCb) { closeModal(); onSavedCb(rec); } else { closeModal(); render(); }
+  };
+}
+
+function openOrderModal(orderId, presetDealerId = "") {
+  const o = orderId ? state.orders.find(x => x.id === orderId) : null;
+  const dId = o?.dealerId || presetDealerId || state.dealers[0]?.id || "";
+  openModal(o ? "Edit Order Follow-up" : "New Order Follow-up", `
+    <div class="form-grid cols-2">
+      <div class="field"><label>Dealer *</label><select id="orDealer" onchange="handleDealerSelectChange(this)">${dealerOptionsHtml(dId)}</select></div>
+      <div class="field"><label>Category</label><select id="orType">
+        <option value="Sales" ${o?.type === "Sales" ? "selected" : ""}>Sales</option>
+        <option value="Service" ${o?.type === "Service" ? "selected" : ""}>Service</option>
+      </select></div>
+      <div class="field"><label>Product / Model & Qty *</label><input id="orProduct" value="${esc(o?.product || "")}" placeholder="e.g. Safe Model X2 (Qty 2)" /></div>
+      <div class="field"><label>End-User / Customer</label><input id="orCustomer" value="${esc(o?.customer || "")}" placeholder="Optional" /></div>
+      <div class="field"><label>Est. Value (₹)</label><input id="orValue" type="number" value="${esc(o?.value ?? "")}" placeholder="0" /></div>
+      <div class="field"><label>Stage</label><select id="orStage">${ORDER_STAGES.map(s => `<option ${o?.stage === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
+      <div class="field"><label>Next Follow-up Date</label><input id="orNext" type="date" value="${esc(o?.nextDate || localDateStr())}" /></div>
+      ${o ? "" : `<div class="field"><label>Initial Remark</label><input id="orRemark" placeholder="e.g. Quote sent over email" /></div>`}
+    </div>
+  `, `
+    ${o ? `<button class="btn danger" style="margin-right:auto" onclick="deleteItem('order','${o.id}')">Delete</button>` : ""}
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="saveOrder('${o?.id || ""}')">Save</button>
+  `);
+}
+
+function saveOrder(id) {
+  const dealerId = document.getElementById("orDealer").value;
+  if (!dealerId || dealerId === "__NEW__") return toast("Select or add a dealer");
+  const product = document.getElementById("orProduct").value.trim();
+  if (!product) return toast("Enter product / enquiry details");
+  const data = {
+    dealerId,
+    type: document.getElementById("orType").value,
+    product,
+    customer: document.getElementById("orCustomer").value.trim(),
+    value: Number(document.getElementById("orValue").value) || 0,
+    stage: document.getElementById("orStage").value,
+    nextDate: document.getElementById("orNext").value || localDateStr()
+  };
+  if (id) {
+    Object.assign(state.orders.find(x => x.id === id), data);
+  } else {
+    const r = document.getElementById("orRemark")?.value.trim();
+    state.orders.unshift({ id: uid("o"), ...data, remarks: r ? [{ date: localDateStr(), text: r }] : [] });
+  }
+  saveState(); closeModal(); render(); toast("Order follow-up saved");
+}
+
+function openBookingModal(bookingId, presetDealerId = "") {
+  const b = bookingId ? state.bookings.find(x => x.id === bookingId) : null;
+  const dId = b?.dealerId || presetDealerId || state.dealers[0]?.id || "";
+  openModal(b ? "Edit Pending Booking" : "New Pending Booking", `
+    <div class="form-grid cols-2">
+      <div class="field"><label>Dealer *</label><select id="bkDealer" onchange="handleDealerSelectChange(this)">${dealerOptionsHtml(dId)}</select></div>
+      <div class="field"><label>Customer / End-User</label><input id="bkCustomer" value="${esc(b?.customer || "")}" /></div>
+      <div class="field"><label>Product / Model & Qty *</label><input id="bkProduct" value="${esc(b?.product || "")}" /></div>
+      <div class="field"><label>Order Value (₹)</label><input id="bkValue" type="number" value="${esc(b?.value ?? "")}" /></div>
+      <div class="field"><label>PO Number</label><input id="bkPoNo" value="${esc(b?.poNo || "")}" placeholder="e.g. PO/26-27/114" /></div>
+      <div class="field"><label>PO Date</label><input id="bkPoDate" type="date" value="${esc(b?.poDate || localDateStr())}" /></div>
+      <div class="field"><label>Advance Status</label><select id="bkAdv">
+        ${["No", "Partial", "Yes"].map(a => `<option ${b?.advanceStatus === a ? "selected" : ""}>${a}</option>`).join("")}
+      </select></div>
+      <div class="field"><label>Blocker Reason</label><select id="bkBlocker">
+        ${BOOKING_BLOCKERS.map(bl => `<option ${b?.blocker === bl ? "selected" : ""}>${esc(bl)}</option>`).join("")}
+      </select></div>
+      <div class="field"><label>Next Follow-up Date</label><input id="bkNext" type="date" value="${esc(b?.nextDate || localDateStr())}" /></div>
+      <div class="field"><label>Status</label><select id="bkStatus">
+        <option value="Pending" ${b?.status !== "Booked" ? "selected" : ""}>Pending</option>
+        <option value="Booked" ${b?.status === "Booked" ? "selected" : ""}>Booked</option>
+      </select></div>
+      <div class="field"><label>SO Number (if booked)</label><input id="bkSoNo" value="${esc(b?.soNo || "")}" /></div>
+      <div class="field"><label>SO Date (if booked)</label><input id="bkSoDate" type="date" value="${esc(b?.soDate || "")}" /></div>
+      ${b ? "" : `<div class="field"><label>Initial Remark</label><input id="bkRemark" placeholder="e.g. PO received on email" /></div>`}
+    </div>
+  `, `
+    ${b ? `<button class="btn danger" style="margin-right:auto" onclick="deleteItem('booking','${b.id}')">Delete</button>` : ""}
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="saveBooking('${b?.id || ""}')">Save</button>
+  `);
+}
+
+function saveBooking(id) {
+  const dealerId = document.getElementById("bkDealer").value;
+  if (!dealerId || dealerId === "__NEW__") return toast("Select or add a dealer");
+  const product = document.getElementById("bkProduct").value.trim();
+  if (!product) return toast("Enter product details");
+  const data = {
+    dealerId,
+    customer: document.getElementById("bkCustomer").value.trim(),
+    product,
+    value: Number(document.getElementById("bkValue").value) || 0,
+    poNo: document.getElementById("bkPoNo").value.trim(),
+    poDate: document.getElementById("bkPoDate").value || localDateStr(),
+    advanceStatus: document.getElementById("bkAdv").value,
+    blocker: document.getElementById("bkBlocker").value,
+    nextDate: document.getElementById("bkNext").value || localDateStr(),
+    status: document.getElementById("bkStatus").value,
+    soNo: document.getElementById("bkSoNo").value.trim(),
+    soDate: document.getElementById("bkSoDate").value
+  };
+  if (id) {
+    Object.assign(state.bookings.find(x => x.id === id), data);
+  } else {
+    const r = document.getElementById("bkRemark")?.value.trim();
+    state.bookings.unshift({ id: uid("b"), ...data, remarks: r ? [{ date: localDateStr(), text: r }] : [] });
+  }
+  saveState(); closeModal(); render(); toast("Booking record saved");
+}
+
+function openMoveToBookingModal(orderId) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return;
+  openModal("Move Won Order → Pending Booking", `
+    <div class="form-grid cols-2">
+      <div class="field"><label>PO Number *</label><input id="mvPoNo" placeholder="e.g. PO/26-27/120" /></div>
+      <div class="field"><label>PO Date</label><input id="mvPoDate" type="date" value="${localDateStr()}" /></div>
+      <div class="field"><label>Advance Received?</label><select id="mvAdv"><option>No</option><option>Partial</option><option>Yes</option></select></div>
+      <div class="field"><label>Blocker Reason</label><select id="mvBlocker">${BOOKING_BLOCKERS.map(b => `<option>${esc(b)}</option>`).join("")}</select></div>
+      <div class="field"><label>Booking Follow-up Date</label><input id="mvNext" type="date" value="${addDays(localDateStr(), 1)}" /></div>
+      <div class="field"><label>Final Order Value (₹)</label><input id="mvVal" type="number" value="${esc(o.value)}" /></div>
+    </div>
+  `, `
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="confirmMoveToBooking('${o.id}')">Move to Booking</button>
+  `);
+}
+
+function confirmMoveToBooking(orderId) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return;
+  const poNo = document.getElementById("mvPoNo").value.trim() || "PO-PENDING";
+  o.stage = "Won";
+  if (!Array.isArray(o.remarks)) o.remarks = [];
+  o.remarks.push({ date: localDateStr(), text: `Order Won & moved to Pending Booking (${poNo})` });
+  state.bookings.unshift({
+    id: uid("b"), dealerId: o.dealerId, customer: o.customer, product: o.product,
+    poNo, poDate: document.getElementById("mvPoDate").value || localDateStr(),
+    value: Number(document.getElementById("mvVal").value) || o.value,
+    advanceStatus: document.getElementById("mvAdv").value,
+    blocker: document.getElementById("mvBlocker").value,
+    status: "Pending", soNo: "", soDate: "",
+    nextDate: document.getElementById("mvNext").value || localDateStr(),
+    remarks: [{ date: localDateStr(), text: `Moved from Order Follow-up (${poNo})` }]
+  });
+  saveState(); closeModal(); render(); toast("Moved to Pending Booking!");
+}
+
+function openMarkBookedModal(bookingId) {
+  const b = state.bookings.find(x => x.id === bookingId);
+  if (!b) return;
+  openModal("Mark PO as Booked", `
+    <div class="form-grid cols-2">
+      <div class="field"><label>SO Number *</label><input id="mbSoNo" placeholder="e.g. SO/26-27/884" /></div>
+      <div class="field"><label>SO Date</label><input id="mbSoDate" type="date" value="${localDateStr()}" /></div>
+      <div class="field" style="grid-column:1/-1"><label>Remark</label><input id="mbNote" placeholder="Optional booking confirmation note" /></div>
+    </div>
+  `, `
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="confirmMarkBooked('${b.id}')">Confirm Booked</button>
+  `);
+}
+
+function confirmMarkBooked(bookingId) {
+  const b = state.bookings.find(x => x.id === bookingId);
+  if (!b) return;
+  const soNo = document.getElementById("mbSoNo").value.trim();
+  if (!soNo) return toast("Enter SO Number");
+  b.status = "Booked";
+  b.soNo = soNo;
+  b.soDate = document.getElementById("mbSoDate").value || localDateStr();
+  if (!Array.isArray(b.remarks)) b.remarks = [];
+  const note = document.getElementById("mbNote").value.trim();
+  b.remarks.push({ date: localDateStr(), text: `Booked — SO ${soNo}${note ? ": " + note : ""}` });
+  saveState(); closeModal(); render(); toast("Marked as Booked!");
+}
+
+function openPaymentModal(payId, presetDealerId = "") {
+  const p = payId ? state.payments.find(x => x.id === payId) : null;
+  const dId = p?.dealerId || presetDealerId || state.dealers[0]?.id || "";
+  openModal(p ? "Edit Service Invoice" : "New Service Payment Invoice", `
+    <div class="form-grid cols-2">
+      <div class="field"><label>Dealer *</label><select id="pyDealer" onchange="handleDealerSelectChange(this)">${dealerOptionsHtml(dId)}</select></div>
+      <div class="field"><label>Customer / Site</label><input id="pyCustomer" value="${esc(p?.customer || "")}" /></div>
+      <div class="field"><label>Invoice Number *</label><input id="pyInvNo" value="${esc(p?.invoiceNo || "")}" placeholder="e.g. SRV/26-27/490" /></div>
+      <div class="field"><label>Invoice Date</label><input id="pyInvDate" type="date" value="${esc(p?.invoiceDate || localDateStr())}" /></div>
+      <div class="field"><label>Due Date</label><input id="pyDueDate" type="date" value="${esc(p?.dueDate || addDays(localDateStr(), 15))}" /></div>
+      <div class="field"><label>Invoice Amount (₹) *</label><input id="pyAmt" type="number" value="${esc(p?.amount ?? "")}" /></div>
+      <div class="field"><label>Already Paid (₹)</label><input id="pyPaid" type="number" value="${esc(p?.paid ?? 0)}" /></div>
+      <div class="field"><label>Next Follow-up Date</label><input id="pyNext" type="date" value="${esc(p?.nextDate || localDateStr())}" /></div>
+      ${p ? "" : `<div class="field" style="grid-column:1/-1"><label>Initial Remark</label><input id="pyRemark" placeholder="e.g. Invoice emailed to accounts" /></div>`}
+    </div>
+  `, `
+    ${p ? `<button class="btn danger" style="margin-right:auto" onclick="deleteItem('payment','${p.id}')">Delete</button>` : ""}
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="savePayment('${p?.id || ""}')">Save</button>
+  `);
+}
+
+function savePayment(id) {
+  const dealerId = document.getElementById("pyDealer").value;
+  if (!dealerId || dealerId === "__NEW__") return toast("Select or add a dealer");
+  const invoiceNo = document.getElementById("pyInvNo").value.trim();
+  const amount = Number(document.getElementById("pyAmt").value) || 0;
+  if (!invoiceNo || amount <= 0) return toast("Enter invoice number and amount");
+  const data = {
+    dealerId,
+    customer: document.getElementById("pyCustomer").value.trim(),
+    invoiceNo,
+    invoiceDate: document.getElementById("pyInvDate").value || localDateStr(),
+    dueDate: document.getElementById("pyDueDate").value || localDateStr(),
+    amount,
+    paid: Math.min(amount, Number(document.getElementById("pyPaid").value) || 0),
+    nextDate: document.getElementById("pyNext").value || localDateStr()
+  };
+  if (id) {
+    Object.assign(state.payments.find(x => x.id === id), data);
+  } else {
+    const r = document.getElementById("pyRemark")?.value.trim();
+    state.payments.unshift({ id: uid("p"), ...data, remarks: r ? [{ date: localDateStr(), text: r }] : [] });
+  }
+  saveState(); closeModal(); render(); toast("Service invoice saved");
+}
+
+function openRecordPaymentModal(payId) {
+  const p = state.payments.find(x => x.id === payId);
+  if (!p) return;
+  const bal = Math.max(0, p.amount - p.paid);
+  openModal("Record Payment Received", `
+    <p style="margin:0 0 10px;color:var(--muted)">Invoice <strong>${esc(p.invoiceNo)}</strong> · Current Balance: <strong style="color:var(--danger)">${fmtINR(bal)}</strong></p>
+    <div class="form-grid cols-2">
+      <div class="field"><label>Amount Received (₹) *</label><input id="rpAmt" type="number" value="${bal}" /></div>
+      <div class="field"><label>Payment Mode</label><select id="rpMode"><option>NEFT / RTGS</option><option>UPI</option><option>Cheque</option><option>Cash</option></select></div>
+      <div class="field"><label>Received Date</label><input id="rpDate" type="date" value="${localDateStr()}" /></div>
+      <div class="field"><label>Next Follow-up (if partial)</label><input id="rpNext" type="date" value="${addDays(localDateStr(), 3)}" /></div>
+      <div class="field" style="grid-column:1/-1"><label>UTR / Reference Note</label><input id="rpRef" placeholder="Optional" /></div>
+    </div>
+  `, `
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="confirmRecordPayment('${p.id}')">Save Payment</button>
+  `);
+}
+
+function confirmRecordPayment(payId) {
+  const p = state.payments.find(x => x.id === payId);
+  if (!p) return;
+  const amt = Number(document.getElementById("rpAmt").value) || 0;
+  if (amt <= 0) return toast("Enter valid received amount");
+  const mode = document.getElementById("rpMode").value;
+  const dt = document.getElementById("rpDate").value || localDateStr();
+  const ref = document.getElementById("rpRef").value.trim();
+  p.paid = Math.min(p.amount, (Number(p.paid) || 0) + amt);
+  const bal = Math.max(0, p.amount - p.paid);
+  if (bal > 0) p.nextDate = document.getElementById("rpNext").value || localDateStr();
+  if (!Array.isArray(p.remarks)) p.remarks = [];
+  p.remarks.push({
+    date: dt,
+    text: `Received ${fmtINR(amt)} via ${mode}${ref ? ` (${ref})` : ""}. Balance: ${bal > 0 ? fmtINR(bal) : "PAID"}`
+  });
+  saveState(); closeModal(); render(); toast(bal === 0 ? "Invoice marked Paid!" : "Partial payment recorded");
+}
+
+function openRemarkModal(kind, id) {
+  const coll = kind === "order" ? state.orders : (kind === "booking" ? state.bookings : state.payments);
+  const item = coll.find(x => x.id === id);
+  if (!item) return;
+  openModal("Log Follow-up Remark", `
+    <div class="form-grid">
+      <div class="field"><label>Remark *</label><textarea id="rmText" placeholder="What happened in this call/visit?"></textarea></div>
+      <div class="field"><label>Update Next Follow-up Date</label><input id="rmNext" type="date" value="${esc(item.nextDate || addDays(localDateStr(), 2))}" /></div>
+    </div>
+  `, `
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="saveRemark('${kind}','${id}')">Add Remark</button>
+  `);
+}
+
+function saveRemark(kind, id) {
+  const coll = kind === "order" ? state.orders : (kind === "booking" ? state.bookings : state.payments);
+  const item = coll.find(x => x.id === id);
+  if (!item) return;
+  const text = document.getElementById("rmText").value.trim();
+  if (!text) return toast("Write a remark first");
+  item.remarks = Array.isArray(item.remarks) ? item.remarks : [];
+  item.remarks.push({ date: localDateStr(), text });
+  const next = document.getElementById("rmNext").value;
+  if (next) item.nextDate = next;
+  ui.expanded[id] = true;
+  saveState(); closeModal(); render(); toast("Remark appended to timeline");
+}
+
+function deleteItem(kind, id) {
+  if (!confirm("Delete this entry permanently?")) return;
+  if (kind === "order") state.orders = state.orders.filter(x => x.id !== id);
+  if (kind === "booking") state.bookings = state.bookings.filter(x => x.id !== id);
+  if (kind === "payment") state.payments = state.payments.filter(x => x.id !== id);
+  saveState(); closeModal(); render(); toast("Deleted");
+}
+
+function openDealer360(dealerId) {
+  const d = getDealer(dealerId);
+  const ords = state.orders.filter(o => o.dealerId === dealerId && !["Won", "Lost"].includes(o.stage));
+  const bks = state.bookings.filter(b => b.dealerId === dealerId && b.status !== "Booked");
+  const pys = state.payments.filter(p => p.dealerId === dealerId && (p.amount - p.paid) > 0);
+  const ordVal = ords.reduce((s, o) => s + (Number(o.value) || 0), 0);
+  const bkVal = bks.reduce((s, b) => s + (Number(b.value) || 0), 0);
+  const pyVal = pys.reduce((s, p) => s + (Number(p.amount) - Number(p.paid)), 0);
+
+  openModal(`Dealer 360° — ${d.name}`, `
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px">${esc(d.contact || "No contact")} · ${esc(d.city || "-")} · ${esc(d.phone || "-")}</div>
+    <div class="actions-row" style="margin-bottom:10px">
+      ${d.phone ? `<a class="btn-xs call" href="tel:${esc(String(d.phone).replace(/[^\d+]/g, ''))}">📞 Call</a>` : ""}
+      <a class="btn-xs wa" href="${waLink(d.phone, `Hello ${d.contact || "Sir"}, sharing a quick status summary for ${d.name}.`)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <button class="btn-xs brand" onclick="copyDealerSummary('${d.id}')">📋 Copy Summary</button>
+      <button class="btn-xs" onclick="openDealerModal('${d.id}')">Edit Dealer</button>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
+      <div class="kpi brand"><div class="kpi-label">Orders</div><div class="kpi-val" style="font-size:15px">${fmtCompactINR(ordVal)}</div><div class="kpi-sub">${ords.length} open</div></div>
+      <div class="kpi warn"><div class="kpi-label">Bookings</div><div class="kpi-val" style="font-size:15px">${fmtCompactINR(bkVal)}</div><div class="kpi-sub">${bks.length} pending</div></div>
+      <div class="kpi danger"><div class="kpi-label">Svc Dues</div><div class="kpi-val" style="font-size:15px">${fmtCompactINR(pyVal)}</div><div class="kpi-sub">${pys.length} unpaid</div></div>
+    </div>
+    <div class="d360-sec">Open Orders (${ords.length})</div>
+    ${ords.length ? ords.map(o => `<div class="d360-row"><span>${esc(o.product)} <small style="color:var(--muted)">(${esc(o.stage)})</small></span><strong>${fmtINR(o.value)}</strong></div>`).join("") : `<div style="color:var(--muted);font-size:12px">None</div>`}
+    <div class="d360-sec">Pending Bookings (${bks.length})</div>
+    ${bks.length ? bks.map(b => `<div class="d360-row"><span>${esc(b.poNo)} · ${esc(b.product)}</span><strong>${fmtINR(b.value)}</strong></div>`).join("") : `<div style="color:var(--muted);font-size:12px">None</div>`}
+    <div class="d360-sec">Pending Service Payments (${pys.length})</div>
+    ${pys.length ? pys.map(p => `<div class="d360-row"><span>${esc(p.invoiceNo)} <small style="color:var(--muted)">(${paymentAgeingDays(p)}d)</small></span><strong style="color:var(--danger)">${fmtINR(p.amount - p.paid)}</strong></div>`).join("") : `<div style="color:var(--muted);font-size:12px">None</div>`}
+  `, `
+    <button class="btn" onclick="openOrderModal(null,'${d.id}')">+ Order</button>
+    <button class="btn" onclick="openBookingModal(null,'${d.id}')">+ Booking</button>
+    <button class="btn primary" onclick="openPaymentModal(null,'${d.id}')">+ Invoice</button>
+  `);
+}
+
+function openTemplatesModal() {
+  openModal("Editable WhatsApp Templates", `
+    <div class="form-grid">
+      <div class="field"><label>Order Follow-up ({dealer}, {contact}, {type}, {product}, {amount})</label><textarea id="tplOrder">${esc(state.templates.order)}</textarea></div>
+      <div class="field"><label>Pending Booking ({dealer}, {contact}, {poNo}, {amount}, {blocker})</label><textarea id="tplBooking">${esc(state.templates.booking)}</textarea></div>
+      <div class="field"><label>Service Payment ({dealer}, {contact}, {invoiceNo}, {balance}, {dueDate}, {days})</label><textarea id="tplPayment">${esc(state.templates.payment)}</textarea></div>
+    </div>
+  `, `
+    <button class="btn" style="margin-right:auto" onclick="state.templates={...DEFAULT_TEMPLATES};saveState();openTemplatesModal();toast('Reset to defaults')">Reset</button>
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="saveTemplates()">Save Templates</button>
+  `);
+}
+
+function saveTemplates() {
+  state.templates.order = document.getElementById("tplOrder").value;
+  state.templates.booking = document.getElementById("tplBooking").value;
+  state.templates.payment = document.getElementById("tplPayment").value;
+  saveState(); closeModal(); toast("WhatsApp templates saved");
+}
+
+function openDataModal() {
+  openModal("Data, Backups & Settings", `
+    <div class="menu-list">
+      <button class="menu-item" onclick="openTemplatesModal()"><div><strong>💬 Edit WhatsApp Templates</strong><span>Customize follow-up message wording & tokens</span></div><span>→</span></button>
+      <button class="menu-item" onclick="exportJsonBackup()"><div><strong>💾 Export Full JSON Backup</strong><span>Save all dealers, entries & remark history</span></div><span>→</span></button>
+      <button class="menu-item" onclick="document.getElementById('jsonImportInput').click()"><div><strong>📂 Import JSON Backup</strong><span>Restore from a previously exported file</span></div><span>→</span></button>
+      <button class="menu-item" onclick="exportCsv('orders')"><div><strong>📊 Export Orders CSV</strong><span>Excel / Google Sheets ready</span></div><span>→</span></button>
+      <button class="menu-item" onclick="exportCsv('bookings')"><div><strong>📊 Export Pending Bookings CSV</strong><span>Excel / Google Sheets ready</span></div><span>→</span></button>
+      <button class="menu-item" onclick="exportCsv('payments')"><div><strong>📊 Export Service Payments CSV</strong><span>Excel / Google Sheets ready</span></div><span>→</span></button>
+      <button class="menu-item" onclick="resetDemoData()"><div><strong>🔄 Load Sample Data</strong><span>Replace current data with 4 demo dealers</span></div><span>→</span></button>
+      <button class="menu-item" onclick="clearAllData()"><div><strong style="color:var(--danger)">🗑 Clear All Data</strong><span>Start fresh with an empty tracker</span></div><span>→</span></button>
+    </div>
+  `, `<button class="btn" onclick="closeModal()">Close</button>`);
+}
+
+function downloadTextFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+}
+
+function exportJsonBackup() {
+  state.lastBackupAt = new Date().toISOString();
+  saveState();
+  const payload = JSON.stringify(state, null, 2);
+  downloadTextFile(`salestrack-backup-${localDateStr()}.json`, payload, "application/json");
+  renderBackupBanner();
+  toast("JSON backup exported");
+}
+
+function handleJsonImport(ev) {
+  const file = ev.target.files?.[0];
+  ev.target.value = "";
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (!Array.isArray(parsed.dealers) || !Array.isArray(parsed.orders)) {
+        return toast("Invalid backup file format");
+      }
+      if (!confirm("Replace current SalesTrack data with this backup?")) return;
+      state = {
+        theme: parsed.theme || state.theme,
+        lastBackupAt: new Date().toISOString(),
+        templates: { ...DEFAULT_TEMPLATES, ...(parsed.templates || {}) },
+        dealers: parsed.dealers || [],
+        orders: parsed.orders || [],
+        bookings: parsed.bookings || [],
+        payments: parsed.payments || [],
+        todos: Array.isArray(parsed.todos) ? parsed.todos : []
+      };
+      state.backupSnoozedOn = "";
+      normalizeRecords(state);
+      saveState(); closeModal(); render(); toast("Backup restored successfully");
+    } catch (e) {
+      toast("Could not read JSON backup");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function csvCell(v) {
+  return `"${String(v ?? "").replace(/"/g, '""')}"`;
+}
+
+function exportCsv(kind) {
+  let rows = [];
+  if (kind === "orders") {
+    rows.push(["Dealer", "City", "Contact", "Phone", "Type", "Customer", "Product", "Value", "Stage", "NextFollowup", "LatestRemark"]);
+    state.orders.forEach(o => {
+      const d = getDealer(o.dealerId);
+      const last = o.remarks?.[o.remarks.length - 1];
+      rows.push([d.name, d.city, d.contact, d.phone, o.type, o.customer, o.product, o.value, o.stage, o.nextDate, last ? `${last.date}: ${last.text}` : ""]);
+    });
+  } else if (kind === "bookings") {
+    rows.push(["Dealer", "City", "Customer", "Product", "PO_No", "PO_Date", "DaysPending", "Value", "Advance", "Blocker", "Status", "SO_No", "SO_Date", "NextFollowup", "LatestRemark"]);
+    state.bookings.forEach(b => {
+      const d = getDealer(b.dealerId);
+      const last = b.remarks?.[b.remarks.length - 1];
+      rows.push([d.name, d.city, b.customer, b.product, b.poNo, b.poDate, daysBetween(b.poDate), b.value, b.advanceStatus, b.blocker, b.status, b.soNo, b.soDate, b.nextDate, last ? `${last.date}: ${last.text}` : ""]);
+    });
+  } else {
+    rows.push(["Dealer", "City", "Customer", "InvoiceNo", "InvoiceDate", "DueDate", "Amount", "Paid", "Balance", "AgeingDays", "Bucket", "NextFollowup", "LatestRemark"]);
+    state.payments.forEach(p => {
+      const d = getDealer(p.dealerId);
+      const bal = Math.max(0, p.amount - p.paid);
+      const last = p.remarks?.[p.remarks.length - 1];
+      rows.push([d.name, d.city, p.customer, p.invoiceNo, p.invoiceDate, p.dueDate, p.amount, p.paid, bal, paymentAgeingDays(p), paymentBucket(p), p.nextDate, last ? `${last.date}: ${last.text}` : ""]);
+    });
+  }
+  const csv = rows.map(r => r.map(csvCell).join(",")).join("\n");
+  downloadTextFile(`salestrack-${kind}-${localDateStr()}.csv`, csv, "text/csv");
+  toast(`Exported ${kind} CSV`);
+}
+
+function resetDemoData() {
+  if (!confirm("Replace current data with sample demo dealers?")) return;
+  const theme = state.theme;
+  const keepTodos = state.todos || [];
+  state = getSampleData();
+  state.theme = theme;
+  state.todos = keepTodos;
+  saveState(); closeModal(); render(); toast("Sample data loaded");
+}
+
+function clearAllData() {
+  if (!confirm("Clear ALL dealers, orders, bookings and service payments? Export a backup first if needed.")) return;
+  state = { theme: state.theme, lastBackupAt: "", backupSnoozedOn: "", templates: { ...DEFAULT_TEMPLATES }, dealers: [], orders: [], bookings: [], payments: [], todos: [] };
+  saveState(); closeModal(); render(); toast("All data cleared");
+}
+
+function copyTextSafe(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    navigator.clipboard.writeText(text).then(() => toast("Summary copied")).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); toast("Summary copied"); } catch (e) { toast("Copy failed"); }
+  ta.remove();
+}
+
+function copyDealerSummary(dealerId) {
+  const d = getDealer(dealerId);
+  const ords = state.orders.filter(o => o.dealerId === dealerId && !["Won", "Lost"].includes(o.stage));
+  const bks = state.bookings.filter(b => b.dealerId === dealerId && b.status !== "Booked");
+  const pys = state.payments.filter(p => p.dealerId === dealerId && (p.amount - p.paid) > 0);
+  const lines = [`*${d.name}* (${d.city || "-"})`];
+  if (ords.length) {
+    lines.push("", "*Order Follow-up:*");
+    ords.forEach(o => lines.push(`- [${o.type}] ${o.product}: ${fmtINR(o.value)} (${o.stage}, Next: ${fmtDate(o.nextDate)})`));
+  }
+  if (bks.length) {
+    lines.push("", "*Pending Booking:*");
+    bks.forEach(b => lines.push(`- PO ${b.poNo}: ${fmtINR(b.value)} (${b.blocker}, ${daysBetween(b.poDate)}d pending)`));
+  }
+  if (pys.length) {
+    lines.push("", "*Service Payments Pending:*");
+    pys.forEach(p => lines.push(`- Inv ${p.invoiceNo}: Bal ${fmtINR(p.amount - p.paid)} (${paymentAgeingDays(p)}d ageing)`));
+  }
+  copyTextSafe(lines.join("\n"));
+}
+
+function copyCurrentSummary() {
+  const lines = [`*SalesTrack Summary (${fmtDate(localDateStr())})*`];
+  if (ui.tab === "orders" || ui.tab === "today") {
+    const ords = ui.tab === "today"
+      ? state.orders.filter(o => !["Won", "Lost"].includes(o.stage) && o.nextDate <= localDateStr())
+      : getFilteredOrders();
+    if (ords.length) {
+      lines.push("", "*Order Follow-up:*");
+      ords.forEach(o => lines.push(`- ${getDealer(o.dealerId).name} | ${o.product} | ${fmtINR(o.value)} | ${o.stage}`));
+    }
+  }
+  if (ui.tab === "bookings" || ui.tab === "today") {
+    const bks = ui.tab === "today"
+      ? state.bookings.filter(b => b.status !== "Booked" && b.nextDate <= localDateStr())
+      : getFilteredBookings();
+    if (bks.length) {
+      lines.push("", "*Pending Booking:*");
+      bks.forEach(b => lines.push(`- ${getDealer(b.dealerId).name} | PO ${b.poNo} | ${fmtINR(b.value)} | ${b.blocker}`));
+    }
+  }
+  if (ui.tab === "payments" || ui.tab === "today") {
+    const pys = ui.tab === "today"
+      ? state.payments.filter(p => (p.amount - p.paid) > 0 && p.nextDate <= localDateStr())
+      : getFilteredPayments();
+    if (pys.length) {
+      lines.push("", "*Service Payments:*");
+      pys.forEach(p => lines.push(`- ${getDealer(p.dealerId).name} | Inv ${p.invoiceNo} | Bal ${fmtINR(p.amount - p.paid)} (${paymentAgeingDays(p)}d)`));
+    }
+  }
+  if (ui.tab === "todo" || ui.tab === "today") {
+    const tdy = localDateStr();
+    const tds = state.todos.filter(x => !x.done && (ui.tab === "todo" || (x.due && x.due <= tdy)));
+    if (tds.length) {
+      lines.push("", "*To-Do:*");
+      tds.forEach(x => lines.push(`- ${x.title}${x.due ? " (" + fmtDate(x.due) + (x.time ? " " + x.time : "") + ")" : ""}`));
+    }
+  }
+  copyTextSafe(lines.length > 1 ? lines.join("\n") : "No items in current view.");
+}
+
+render();
+</script>
+</body>
+</html>
