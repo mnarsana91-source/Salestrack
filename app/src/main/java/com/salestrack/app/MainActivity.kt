@@ -2,15 +2,15 @@ package com.salestrack.app
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.content.pm.PackageManager
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
+import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.app.AlertDialog
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
 import android.webkit.ValueCallback
@@ -19,26 +19,30 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.graphics.Color
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private lateinit var rootView: FrameLayout
+    private lateinit var appLock: AppLockManager
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingExportContent: String? = null
     private var lastBackPress = 0L
     private var pendingTab: String? = null
+    private var isColdStart = true
 
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -62,6 +66,23 @@ class MainActivity : AppCompatActivity() {
         }
         filePathCallback?.onReceiveValue(uris)
         filePathCallback = null
+    }
+
+    private val dealerImportLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val uri = result.data?.data ?: return@registerForActivityResult
+        Thread {
+            val json = ExcelCsvImporter.readRowsAsJson(applicationContext, uri)
+            val quoted = JSONObject.quote(json)
+            runOnUiThread {
+                webView.evaluateJavascript(
+                    "if(window.__onDealerRowsImported){window.__onDealerRowsImported($quoted);}",
+                    null
+                )
+            }
+        }.start()
     }
 
     private val fileExportLauncher = registerForActivityResult(
@@ -88,6 +109,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        appLock = AppLockManager(this)
         webView = WebView(this)
         rootView = FrameLayout(this)
         rootView.addView(
@@ -98,12 +120,12 @@ class MainActivity : AppCompatActivity() {
             )
         )
         setContentView(rootView)
-        applyBarTheme(isDark = (resources.configuration.uiMode and
-            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES)
 
-        // Pad the root (not the WebView) by status bar, nav bar, display cutout and keyboard.
-        // The WebView then shrinks above the keyboard and the page's own viewport follows.
+        val sysDark = (resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        applyBarTheme(sysDark)
+
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
@@ -146,6 +168,7 @@ class MainActivity : AppCompatActivity() {
                     return false
                 }
                 return try {
+                    appLock.suppressNextAutoLock()
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                     true
                 } catch (e: Exception) {
@@ -211,6 +234,7 @@ class MainActivity : AppCompatActivity() {
                     })();
                 """.trimIndent()
                 view?.evaluateJavascript(bridgePatchJs, null)
+                view?.evaluateJavascript("if(window.__applyPendingNativeActions){window.__applyPendingNativeActions();}", null)
                 this@MainActivity.applyPendingTab()
             }
         }
@@ -242,16 +266,32 @@ class MainActivity : AppCompatActivity() {
             ): Boolean {
                 filePathCallback?.onReceiveValue(null)
                 filePathCallback = callback
+                val accepts = params?.acceptTypes?.filter { !it.isNullOrBlank() }.orEmpty()
+                val wantsCsvOrExcel = accepts.any {
+                    it.contains("csv", true) || it.contains("excel", true) || it.contains("spreadsheet", true)
+                }
+                val mimeTypes = if (wantsCsvOrExcel) {
+                    arrayOf(
+                        "text/csv",
+                        "text/comma-separated-values",
+                        "text/tab-separated-values",
+                        "text/plain",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "application/vnd.ms-excel",
+                        "application/octet-stream"
+                    )
+                } else {
+                    arrayOf("application/json", "text/plain", "application/octet-stream")
+                }
+                val title = if (wantsCsvOrExcel) "Select CSV or Excel File" else "Select JSON Backup"
                 val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "*/*"
-                    putExtra(
-                        Intent.EXTRA_MIME_TYPES,
-                        arrayOf("application/json", "text/plain", "application/octet-stream")
-                    )
+                    putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
                 }
                 return try {
-                    fileImportLauncher.launch(Intent.createChooser(intent, "Select JSON Backup"))
+                    appLock.suppressNextAutoLock()
+                    fileImportLauncher.launch(Intent.createChooser(intent, title))
                     true
                 } catch (e: Exception) {
                     filePathCallback?.onReceiveValue(null)
@@ -263,7 +303,10 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                // Back closes an open form/modal first
+                if (appLock.isCurrentlyLocked()) {
+                    finish()
+                    return
+                }
                 webView.evaluateJavascript(
                     "(function(){var m=document.getElementById('modalBackdrop');" +
                         "if(m&&m.classList.contains('open')){closeModal();return true;}return false;})()"
@@ -281,8 +324,30 @@ class MainActivity : AppCompatActivity() {
         })
 
         ReminderScheduler.ensureChannel(this)
+        DigestScheduler.scheduleNext(this)
+        AutoBackupManager.scheduleNextWeekly(this)
         pendingTab = intent?.getStringExtra("open_tab")
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+    }
+
+    override fun onStart() {
+        super.onStart()
+        appLock.onAppStart(rootView, isColdStart)
+        isColdStart = false
+    }
+
+    override fun onResume() {
+        super.onResume()
+        webView.evaluateJavascript(
+            "if(window.__applyPendingNativeActions){window.__applyPendingNativeActions();}",
+            null
+        )
+        SalesTrackWidgetProvider.updateAll(applicationContext)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        appLock.onAppStop()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -306,6 +371,7 @@ class MainActivity : AppCompatActivity() {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.isAppearanceLightStatusBars = !isDark
         controller.isAppearanceLightNavigationBars = !isDark
+        appLock.setTheme(isDark)
     }
 
     inner class AndroidBridge {
@@ -315,13 +381,30 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun syncNativeState(json: String) {
+            AppStateStore.saveSnapshot(applicationContext, json)
+            DigestScheduler.scheduleNext(applicationContext)
+            SalesTrackWidgetProvider.updateAll(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun consumePendingActions(): String {
+            return AppStateStore.consumePendingActions(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun refreshWidget() {
+            SalesTrackWidgetProvider.updateAll(applicationContext)
+        }
+
+        @JavascriptInterface
         fun notificationsEnabled(): Boolean =
             NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()
 
         @JavascriptInterface
         fun requestNotificationPermission() {
             runOnUiThread {
-                if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                if (Build.VERSION.SDK_INT >= 33 &&
                     ContextCompat.checkSelfPermission(
                         this@MainActivity, Manifest.permission.POST_NOTIFICATIONS
                     ) != PackageManager.PERMISSION_GRANTED
@@ -343,6 +426,113 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun testDigest() {
+            DigestScheduler.showDigest(applicationContext, forceShow = true)
+        }
+
+        @JavascriptInterface
+        fun setDigestSettings(enabled: Boolean, time: String) {
+            AppStateStore.setDigestSettings(applicationContext, enabled, time)
+            DigestScheduler.scheduleNext(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun getDigestSettings(): String {
+            return JSONObject()
+                .put("enabled", AppStateStore.isDigestEnabled(applicationContext))
+                .put("time", AppStateStore.getDigestTime(applicationContext))
+                .toString()
+        }
+
+        @JavascriptInterface
+        fun cacheBackup(json: String) {
+            AutoBackupManager.cacheLatestBackup(applicationContext, json)
+            AutoBackupManager.runIfDue(applicationContext, notifyUser = false)
+            AutoBackupManager.scheduleNextWeekly(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun setAutoBackupEnabled(enabled: Boolean) {
+            AppStateStore.setAutoBackupEnabled(applicationContext, enabled)
+            AutoBackupManager.scheduleNextWeekly(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun getAutoBackupStatus(): String {
+            return AutoBackupManager.getStatusJson(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun backupNow(json: String): String {
+            AutoBackupManager.cacheLatestBackup(applicationContext, json)
+            return AutoBackupManager.saveToDownloads(applicationContext, json).toString()
+        }
+
+        @JavascriptInterface
+        fun shareBackup(json: String): Boolean {
+            AutoBackupManager.cacheLatestBackup(applicationContext, json)
+            var ok = false
+            runOnUiThread {
+                appLock.suppressNextAutoLock()
+                ok = AutoBackupManager.shareLatestBackup(this@MainActivity, json)
+                if (!ok) {
+                    Toast.makeText(this@MainActivity, "Could not share backup file", Toast.LENGTH_SHORT).show()
+                }
+            }
+            return true
+        }
+
+        @JavascriptInterface
+        fun pickDealerFile() {
+            runOnUiThread {
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                    putExtra(
+                        Intent.EXTRA_MIME_TYPES,
+                        arrayOf(
+                            "text/csv",
+                            "text/comma-separated-values",
+                            "text/tab-separated-values",
+                            "text/plain",
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            "application/vnd.ms-excel",
+                            "application/octet-stream"
+                        )
+                    )
+                }
+                try {
+                    appLock.suppressNextAutoLock()
+                    dealerImportLauncher.launch(Intent.createChooser(intent, "Select CSV or Excel (.xlsx)"))
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "Cannot open file picker", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getLockStatus(): String = appLock.getStatusJson()
+
+        @JavascriptInterface
+        fun setupPin(pin: String): Boolean = appLock.setupPin(pin)
+
+        @JavascriptInterface
+        fun changePin(oldPin: String, newPin: String): Boolean = appLock.changePin(oldPin, newPin)
+
+        @JavascriptInterface
+        fun disableLock(pin: String): Boolean = appLock.disableLock(pin)
+
+        @JavascriptInterface
+        fun setBiometricEnabled(enabled: Boolean) {
+            appLock.setBiometricEnabled(enabled)
+        }
+
+        @JavascriptInterface
+        fun lockNow() {
+            appLock.lock(rootView)
+        }
+
+        @JavascriptInterface
         fun setTheme(isDark: Boolean) {
             runOnUiThread { applyBarTheme(isDark) }
         }
@@ -357,6 +547,7 @@ class MainActivity : AppCompatActivity() {
                     putExtra(Intent.EXTRA_TITLE, fileName)
                 }
                 try {
+                    appLock.suppressNextAutoLock()
                     fileExportLauncher.launch(intent)
                 } catch (e: Exception) {
                     Toast.makeText(
