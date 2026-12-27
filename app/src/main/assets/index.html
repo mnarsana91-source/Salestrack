@@ -183,11 +183,12 @@
 
   /* Desktop Nav */
   .desktop-nav {
-    display: none; max-width: 1120px; margin: 0 auto; padding: 0 16px; gap: 6px;
-    border-top: 1px solid var(--border);
+    display: none; max-width: 1120px; margin: 0 auto; padding: 0 16px; gap: 4px;
+    border-top: 1px solid var(--border); overflow-x: auto; scrollbar-width: none;
   }
+  .desktop-nav::-webkit-scrollbar { display: none; }
   .nav-tab {
-    padding: 11px 14px; font-weight: 700; font-size: 13px; color: var(--muted);
+    padding: 11px 12px; font-weight: 700; font-size: 12.5px; color: var(--muted); white-space: nowrap; flex: none;
     border-bottom: 2.5px solid transparent; display: inline-flex; align-items: center; gap: 7px;
     transition: color 0.18s var(--ease), border-color 0.2s var(--ease);
   }
@@ -462,20 +463,20 @@
   /* Floating Sleek Bottom Mobile Nav */
   .bottom-nav {
     position: fixed; bottom: max(10px, env(safe-area-inset-bottom, 0px));
-    left: 12px; right: 12px; z-index: 40;
+    left: 8px; right: 8px; z-index: 40;
     background: var(--surface-glass);
     backdrop-filter: blur(22px) saturate(180%);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
     border: 1px solid var(--border-strong);
     border-radius: 22px;
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    padding: 5px;
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    padding: 5px 4px;
     box-shadow: 0 12px 34px -8px rgba(12, 20, 36, 0.24), var(--inset-hi);
   }
   .bnav-btn {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    padding: 7px 2px; color: var(--muted); font-size: 10px; font-weight: 700;
-    position: relative; border-radius: 16px; letter-spacing: 0.01em;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5px;
+    padding: 7px 1px; color: var(--muted); font-size: 9.5px; font-weight: 700;
+    position: relative; border-radius: 15px; letter-spacing: 0;
     transition: color 0.2s var(--ease), background 0.22s var(--ease), transform 0.16s var(--spring);
   }
   .bnav-btn:active { transform: scale(0.9); }
@@ -486,7 +487,7 @@
   .bnav-btn.active .bnav-ico { transform: translateY(-1px) scale(1.06); }
   .bnav-ico { display: grid; place-items: center; transition: transform 0.24s var(--spring); }
   .bnav-badge {
-    position: absolute; top: 3px; right: calc(50% - 21px);
+    position: absolute; top: 3px; right: calc(50% - 18px);
     background: var(--danger); color: #fff; font-size: 9.5px; font-weight: 800;
     padding: 0 4.5px; border-radius: 999px; min-width: 16px; text-align: center; line-height: 15px;
     box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45);
@@ -584,6 +585,52 @@
 
   body.kb-open .bottom-nav { display: none; }
   body.kb-open .toast { bottom: 18px; }
+  body.quote-tab .fab { display: none; }
+  input, select, textarea { scroll-margin-bottom: 120px; }
+
+  /* Inline Quick Quote & Reverse Discount Calculator */
+  .qc-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow), var(--inset-hi);
+    padding: 15px; margin-bottom: 14px;
+    animation: cardIn 0.3s var(--ease) both;
+  }
+  .qc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .qc-title { font-size: 15px; font-weight: 800; letter-spacing: -0.015em; display: flex; align-items: center; gap: 7px; }
+  .qc-seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    padding: 4px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 13px; margin-bottom: 12px;
+  }
+  .qc-seg button {
+    padding: 8px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+    color: var(--muted); transition: background 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  }
+  .qc-seg button.active {
+    background: var(--surface); color: var(--brand);
+    box-shadow: var(--shadow-sm);
+  }
+  .qc-gst-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .qc-gst-lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 2px; }
+  .qc-result {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 15px; padding: 12px 13px; margin-top: 12px;
+  }
+  .qc-result.ok { border-color: rgba(15, 118, 110, 0.35); background: var(--brand-soft); }
+  .qc-result.warn { border-color: rgba(217, 119, 6, 0.35); background: var(--warn-soft); }
+  .qc-result.danger { border-color: rgba(220, 38, 38, 0.35); background: var(--danger-soft); }
+  .qc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+  .qc-row span:first-child { color: var(--muted); font-weight: 600; }
+  .qc-row strong { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .qc-row.total { border-top: 1px solid var(--border-strong); margin-top: 6px; padding-top: 8px; font-size: 15px; }
+  .qc-row.total span:first-child { color: var(--text); font-weight: 800; }
+  .qc-row.total strong { font-size: 17px; font-weight: 800; color: var(--brand-text); }
+  .qc-note { font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--warn); }
+  .qc-note.danger { color: var(--danger); }
+  .qc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .qc-actions .btn.primary { flex: 1; min-width: 180px; }
+  .qc-tools-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 640px) { .qc-tools-grid { grid-template-columns: 1fr 1fr; } }
 
   /* Floating Action Button */
   .fab {
@@ -1586,8 +1633,8 @@ function applySingleQuoteFollowup(q) {
     dealer = {
       id: uid("d"),
       name: dName,
-      contact: String(q.customerName || "").trim(),
-      phone: String(q.customerPhone || "").replace(/[^\d+]/g, "").slice(-13),
+      contact: "",
+      phone: "",
       city: ""
     };
     state.dealers.push(dealer);
@@ -1805,7 +1852,9 @@ setTimeout(() => {
   document.addEventListener("focusin", (e) => {
     const t = e.target;
     if (!t || !/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
-    setTimeout(() => { try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) {} }, 320);
+    const nudge = () => { try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) {} };
+    setTimeout(nudge, 180);
+    setTimeout(nudge, 420);
   });
   sync();
 })();
@@ -1883,13 +1932,15 @@ function renderNav() {
   const openOrders = state.orders.filter(o => !["Won", "Lost"].includes(o.stage)).length;
   const pendingBookings = state.bookings.filter(b => b.status !== "Booked").length;
   const openPay = state.payments.filter(p => (p.amount - p.paid) > 0).length;
+  const quoteLinked = state.orders.filter(o => o.quoteId).length;
 
   const tabs = [
     { id: "today", label: "Today", ico: ICO.bolt(), count: counts.totalDue, alert: counts.totalDue > 0 },
     { id: "todo", label: "To-Do", ico: ICO.checkCircle(), count: state.todos.filter(x => !x.done).length, alert: state.todos.some(x => !x.done && x.due && x.due < localDateStr()) },
     { id: "orders", label: "Order Follow-up", short: "Orders", ico: ICO.pkg(), count: openOrders },
     { id: "bookings", label: "Pending Booking", short: "Booking", ico: ICO.doc(), count: pendingBookings },
-    { id: "payments", label: "Service Payments", short: "Payments", ico: ICO.wallet(), count: openPay }
+    { id: "payments", label: "Service Payments", short: "Payments", ico: ICO.wallet(), count: openPay },
+    { id: "quote", label: "Quote & Disc", short: "Quote", ico: calcIcon(), count: quoteLinked }
   ];
 
   document.getElementById("desktopNav").innerHTML = tabs.map(t => `
@@ -1994,6 +2045,12 @@ function renderKPIs() {
     val = fmtCompactINR(sum(pendBook, b => Number(b.value)));
     sub = `${pendBook.length} PO${pendBook.length === 1 ? "" : "s"} awaiting SO`;
     right = `<div class="hero-metric">${pendBook.length}</div><div class="hero-metric-lbl">waiting</div>`;
+  } else if (ui.tab === "quote") {
+    const linked = state.orders.filter(o => o.quoteId).length;
+    eyebrow = `${calcIcon("ico-xs")} Quote & Discount`;
+    val = "Quick Calc";
+    sub = `${linked} quote${linked === 1 ? "" : "s"} in follow-up · 323 Gunnebo SKUs`;
+    right = `<button class="hero-chip brand" style="cursor:pointer" onclick="openQuoteCalc({openScreen:2})">A4 PDF →</button>`;
   } else {
     const totalDue = sum(openPay, p => Math.max(0, Number(p.amount) - Number(p.paid)));
     const aged60 = openPay.filter(p => paymentBucket(p) === "60+").length;
@@ -2016,7 +2073,7 @@ function renderKPIs() {
 
 function renderToolbar() {
   const tb = document.getElementById("toolbar");
-  if (ui.tab === "todo") { tb.innerHTML = ""; tb.style.display = "none"; return; }
+  if (ui.tab === "todo" || ui.tab === "quote") { tb.innerHTML = ""; tb.style.display = "none"; return; }
   tb.style.display = "";
   const cities = getCities();
   if (!cities.includes(ui.city)) ui.city = "ALL";
@@ -2367,12 +2424,241 @@ function renderEmpty(icoHtml, title, desc) {
   return `<div class="empty"><div class="empty-ico">${icoHtml}</div><h3>${title}</h3><p>${desc}</p></div>`;
 }
 
+/* ---------- INLINE QUOTE & REVERSE DISCOUNT TAB ---------- */
+let quickQuote = { mode: "basic", gst: 18, price: "", disc: "", target: "", qty: "1", lastEdited: "disc" };
+
+function computeQuickQuote() {
+  const price = parseFloat(quickQuote.price);
+  const qty = Math.max(1, parseFloat(quickQuote.qty) || 1);
+  const gst = Number(quickQuote.gst) || 0;
+  const mult = 1 + gst / 100;
+  if (!isFinite(price) || price <= 0) return { valid: false };
+
+  let discPct = 0, discUnit = 0, basicUnit = 0, gstUnit = 0, finalUnit = 0;
+  if (quickQuote.lastEdited === "target" && String(quickQuote.target).trim() !== "") {
+    const target = parseFloat(quickQuote.target);
+    if (!isFinite(target) || target < 0) return { valid: false };
+    finalUnit = target;
+    if (quickQuote.mode === "basic") {
+      basicUnit = target / mult;
+      discUnit = price - basicUnit;
+      discPct = (discUnit / price) * 100;
+    } else {
+      discUnit = price - target;
+      discPct = (discUnit / price) * 100;
+      basicUnit = target / mult;
+    }
+    gstUnit = finalUnit - basicUnit;
+  } else {
+    const rawDisc = parseFloat(quickQuote.disc);
+    discPct = isFinite(rawDisc) ? rawDisc : 0;
+    if (quickQuote.mode === "basic") {
+      discUnit = price * (discPct / 100);
+      basicUnit = price - discUnit;
+      finalUnit = basicUnit * mult;
+    } else {
+      discUnit = price * (discPct / 100);
+      finalUnit = price - discUnit;
+      basicUnit = finalUnit / mult;
+    }
+    gstUnit = finalUnit - basicUnit;
+  }
+
+  return {
+    valid: true,
+    qty,
+    gst,
+    price,
+    discPct,
+    discUnit,
+    basicUnit,
+    gstUnit,
+    finalUnit,
+    discTotal: discUnit * qty,
+    basicTotal: basicUnit * qty,
+    gstTotal: gstUnit * qty,
+    finalTotal: finalUnit * qty,
+    aboveList: discPct < -0.0001,
+    overHundred: discPct > 100.0001
+  };
+}
+
+function fmtQcMoney(n) {
+  return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtQcPct(n) {
+  return Number(n || 0).toFixed(2).replace(/\.?0+$/, "");
+}
+
+function setQuickQuoteMode(mode) {
+  if (quickQuote.mode === mode) return;
+  quickQuote.mode = mode;
+  renderContent();
+}
+
+function setQuickQuoteGst(g) {
+  quickQuote.gst = Number(g);
+  document.querySelectorAll("[data-qc-gst]").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.getAttribute("data-qc-gst")) === quickQuote.gst);
+  });
+  updateQuickQuoteUI("keep");
+}
+
+function onQuickQuoteInput(field, val) {
+  quickQuote[field] = val;
+  if (field === "disc") quickQuote.lastEdited = "disc";
+  if (field === "target") quickQuote.lastEdited = "target";
+  updateQuickQuoteUI(field);
+}
+
+function resetQuickQuote() {
+  quickQuote = { mode: quickQuote.mode, gst: quickQuote.gst, price: "", disc: "", target: "", qty: "1", lastEdited: "disc" };
+  renderContent();
+}
+
+function copyQuickQuote() {
+  const r = computeQuickQuote();
+  if (!r.valid) return toast("Enter a list price first");
+  const modeLbl = quickQuote.mode === "mrp" ? "MRP (Incl. GST)" : "List Basic (Excl. GST)";
+  const lines = [
+    `QuoteCalc Estimate (${modeLbl})`,
+    `List Price: ${fmtQcMoney(r.price)}`,
+    `Discount: ${fmtQcPct(r.discPct)}% (${fmtQcMoney(r.discUnit)}/unit)`,
+    `Net Basic: ${fmtQcMoney(r.basicUnit)}/unit`,
+    `GST (${r.gst}%): ${fmtQcMoney(r.gstUnit)}/unit`,
+    `Final / Unit (Incl. GST): ${fmtQcMoney(r.finalUnit)}`
+  ];
+  if (r.qty > 1) {
+    lines.push(`Qty ${r.qty} Total (Incl. GST): ${fmtQcMoney(r.finalTotal)}`);
+  }
+  const txt = lines.join("\n");
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast("Estimate copied")).catch(() => fallbackCopy(txt));
+      return;
+    }
+  } catch (e) {}
+  fallbackCopy(txt);
+}
+
+function fallbackCopy(txt) {
+  const ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); toast("Estimate copied"); } catch (e) { toast("Copy failed"); }
+  ta.remove();
+}
+
+function renderQuickQuoteResultHtml(r) {
+  if (!r.valid) {
+    return `<div class="qc-result">
+      <div class="qc-row"><span>Enter a List Price above</span><strong>—</strong></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">Type <b>Discount %</b> for final price, or type <b>Target Price</b> to reverse-calculate discount automatically.</div>
+    </div>`;
+  }
+  const tone = r.overHundred ? "danger" : (r.aboveList ? "warn" : "ok");
+  const qtyNote = r.qty > 1 ? ` × ${r.qty}` : "";
+  return `<div class="qc-result ${tone}">
+    <div class="qc-row"><span>Discount${qtyNote}</span><strong>${fmtQcPct(r.discPct)}% (${fmtQcMoney(r.discTotal)})</strong></div>
+    <div class="qc-row"><span>Taxable Basic${qtyNote}</span><strong>${fmtQcMoney(r.basicTotal)}</strong></div>
+    <div class="qc-row"><span>GST @ ${r.gst}%${qtyNote}</span><strong>${fmtQcMoney(r.gstTotal)}</strong></div>
+    <div class="qc-row total"><span>Final${qtyNote} (Incl. GST)</span><strong>${fmtQcMoney(r.finalTotal)}</strong></div>
+    ${r.qty > 1 ? `<div class="qc-row" style="padding-top:2px;font-size:12px"><span>Per Unit (Incl. GST)</span><strong>${fmtQcMoney(r.finalUnit)}</strong></div>` : ""}
+    ${r.overHundred ? `<div class="qc-note danger">Discount exceeds 100% — check target price</div>` : (r.aboveList ? `<div class="qc-note">Target is above list price (negative discount)</div>` : "")}
+  </div>`;
+}
+
+function updateQuickQuoteUI(activeField) {
+  const r = computeQuickQuote();
+  const resEl = document.getElementById("qcResultBox");
+  if (resEl) resEl.innerHTML = renderQuickQuoteResultHtml(r);
+  if (r.valid) {
+    const discEl = document.getElementById("qcDisc");
+    const tgtEl = document.getElementById("qcTarget");
+    if (activeField !== "disc" && quickQuote.lastEdited === "target" && discEl) {
+      discEl.value = r.discPct.toFixed(2).replace(/\.?0+$/, "");
+      quickQuote.disc = discEl.value;
+    }
+    if (activeField !== "target" && quickQuote.lastEdited === "disc" && tgtEl) {
+      tgtEl.value = r.finalUnit.toFixed(2).replace(/\.?0+$/, "");
+      quickQuote.target = tgtEl.value;
+    }
+  } else {
+    const discEl = document.getElementById("qcDisc");
+    const tgtEl = document.getElementById("qcTarget");
+    if (activeField === "price" && !quickQuote.price) {
+      if (discEl && quickQuote.lastEdited === "target") discEl.value = "";
+      if (tgtEl && quickQuote.lastEdited === "disc") tgtEl.value = "";
+    }
+  }
+}
+
+function renderQuoteTab() {
+  const r = computeQuickQuote();
+  const gstRates = [0, 5, 12, 18, 28];
+  const priceLabel = quickQuote.mode === "mrp" ? "MRP / Unit (Incl. GST) ₹" : "List Basic / Unit (Excl. GST) ₹";
+  return `
+    <div class="qc-card">
+      <div class="qc-head">
+        <div class="qc-title">${calcIcon("ico-sm")} Quick Discount & Reverse Calc</div>
+        <button class="btn-xs" onclick="resetQuickQuote()">Reset</button>
+      </div>
+      <div class="qc-seg">
+        <button class="${quickQuote.mode === "basic" ? "active" : ""}" onclick="setQuickQuoteMode('basic')">List Basic (Excl. GST)</button>
+        <button class="${quickQuote.mode === "mrp" ? "active" : ""}" onclick="setQuickQuoteMode('mrp')">MRP (Incl. GST)</button>
+      </div>
+      <div class="qc-gst-row">
+        <span class="qc-gst-lbl">GST</span>
+        ${gstRates.map(g => `<button class="chip ${Number(quickQuote.gst) === g ? "active" : ""}" data-qc-gst="${g}" onclick="setQuickQuoteGst(${g})">${g}%</button>`).join("")}
+      </div>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label for="qcPrice">${priceLabel}</label>
+          <input id="qcPrice" type="number" inputmode="decimal" step="any" placeholder="e.g. 100000" value="${esc(quickQuote.price)}" oninput="onQuickQuoteInput('price', this.value)" />
+        </div>
+        <div class="field">
+          <label for="qcQty">Quantity</label>
+          <input id="qcQty" type="number" inputmode="decimal" step="1" min="1" placeholder="1" value="${esc(quickQuote.qty)}" oninput="onQuickQuoteInput('qty', this.value)" />
+        </div>
+        <div class="field">
+          <label for="qcDisc">Discount (%)</label>
+          <input id="qcDisc" type="number" inputmode="decimal" step="any" placeholder="e.g. 18" value="${esc(quickQuote.disc)}" oninput="onQuickQuoteInput('disc', this.value)" />
+        </div>
+        <div class="field">
+          <label for="qcTarget">Target / Unit (Incl. GST) ₹</label>
+          <input id="qcTarget" type="number" inputmode="decimal" step="any" placeholder="Auto-calculates Disc %" value="${esc(quickQuote.target)}" oninput="onQuickQuoteInput('target', this.value)" />
+        </div>
+      </div>
+      <div id="qcResultBox">${renderQuickQuoteResultHtml(r)}</div>
+      <div class="qc-actions">
+        <button class="btn" onclick="copyQuickQuote()">${ICO.copy("ico-xs")} Copy</button>
+        <button class="btn primary" onclick="openQuoteCalc({openScreen:2})">${ICO.doc("ico-xs")} Make A4 Quotation</button>
+      </div>
+    </div>
+
+    <div class="d360-sec" style="margin-top:4px">Gunnebo / Steelage QuoteCalc Tools</div>
+    <div class="qc-tools-grid">
+      ${menuTile(ICO.doc(), "info", "Make Quotation (A4 PDF)", "Multi-item branded quote, reverse target & PDF", "openQuoteCalc({openScreen:2})")}
+      ${menuTile(calcIcon(), "", "Discount & GST (323 SKUs)", "Pick any product, MRP/Basic & GST solver", "openQuoteCalc({openScreen:1})")}
+      ${menuTile(ICO.clock(), "warn", "Quotation History", "View, edit, share PDF or add to follow-up", "openQuoteCalc({openScreen:3})")}
+      ${menuTile(ICO.pkg(), "ok", "Price List & Add Item", "Browse 323 SKUs or add custom products", "openQuoteCalc({openScreen:4})")}
+      ${menuTile(ICO.bolt(), "", "Standard Calculator", "Fast arithmetic & percent keys", "openQuoteCalc({openScreen:0})")}
+      ${menuTile(ICO.repeat(), "info", "Unit Converter", "MM, Inch, CM & Feet", "openQuoteCalc({openScreen:5})")}
+    </div>
+  `;
+}
+
 function renderContent() {
   const area = document.getElementById("contentArea");
   const t = localDateStr();
   const plus3 = addDays(t, 3);
 
   if (ui.tab === "todo") { area.innerHTML = renderTodoTab(); return; }
+  if (ui.tab === "quote") { area.innerHTML = renderQuoteTab(); return; }
 
   if (ui.tab === "today") {
     const items = [];
@@ -2445,6 +2731,7 @@ function renderContent() {
 
 function render() {
   applyTheme();
+  document.body.classList.toggle("quote-tab", ui.tab === "quote");
   renderNav();
   renderBackupBanner();
   renderKPIs();
@@ -2551,6 +2838,7 @@ function deleteDealer(id) {
 }
 
 function openAddForCurrentTab() {
+  if (ui.tab === "quote") return openQuoteCalc({ openScreen: 2 });
   if (ui.tab === "todo") return openTodoModal(null);
   if (ui.tab === "bookings") return openBookingModal(null);
   if (ui.tab === "payments") return openPaymentModal(null);

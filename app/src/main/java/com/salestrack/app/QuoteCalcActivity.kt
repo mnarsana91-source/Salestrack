@@ -21,7 +21,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -441,21 +443,19 @@ class QuoteCalcActivity : AppCompatActivity() {
         controller.isAppearanceLightStatusBars = !isDark
         controller.isAppearanceLightNavigationBars = !isDark
 
+        var imeOpenState by mutableStateOf(false)
         rootFrame = FrameLayout(this).apply { setBackgroundColor(sysBg) }
         val composeView = ComposeView(this).apply {
             setContent {
                 QuoteCalcTheme(darkTheme = isDark) {
-                    Surface(
-                        Modifier
-                            .fillMaxSize()
-                            .systemBarsPadding()
-                    ) {
+                    Surface(Modifier.fillMaxSize()) {
                         Root(
                             initialScreen = initialScreen,
                             prefillDealerName = prefillDealer,
                             initialLoadQuoteId = loadQuoteId,
                             salesTrackDealers = dealers,
                             linkedQuoteIds = linkedQuoteIds,
+                            imeOpen = imeOpenState,
                             onBeforeExternalShare = { appLock.suppressNextAutoLock() },
                             onBackToSalesTrack = { finish() },
                             onSendToFollowup = { quote ->
@@ -476,6 +476,17 @@ class QuoteCalcActivity : AppCompatActivity() {
             )
         )
         setContentView(rootFrame)
+
+        ViewCompat.setOnApplyWindowInsetsListener(rootFrame) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            imeOpenState = insets.isVisible(WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
     }
 
     override fun onStart() {
@@ -578,6 +589,7 @@ fun Root(
     initialLoadQuoteId: String = "",
     salesTrackDealers: List<SalesTrackDealer> = emptyList(),
     linkedQuoteIds: Set<String> = emptySet(),
+    imeOpen: Boolean = false,
     onBeforeExternalShare: () -> Unit = {},
     onBackToSalesTrack: () -> Unit = {},
     onSendToFollowup: (SavedQuotation) -> Unit = {}
@@ -916,6 +928,106 @@ fun Root(
                     5 -> UnitConverterScreen()
                 }
             }
+
+            // Persistent bottom tab bar for 1-tap switching between Calc, Disc %, Quote, History, List, Units
+            AnimatedVisibility(
+                visible = !imeOpen,
+                enter = expandVertically(tween(180)) + fadeIn(tween(180)),
+                exit = shrinkVertically(tween(140)) + fadeOut(tween(120))
+            ) {
+                val isDark = LocalQcDark.current
+                val navBg = if (isDark) MaterialTheme.colorScheme.surfaceContainerHighest else Color.White
+                val navBorder = if (isDark) Color(0xFF334155) else Color(0xFFE2E8F0)
+                val activeFg = if (isDark) Color(0xFF38BDF8) else GunneboDeepBlue
+                val activePill = if (isDark) Color(0xFF1E293B) else GunneboIce
+                val idleFg = MaterialTheme.colorScheme.onSurfaceVariant
+                val quickTabs = listOf(
+                    Triple(0, "∑", "Calc"),
+                    Triple(1, "%", "Disc %"),
+                    Triple(2, "Q", "Quote"),
+                    Triple(3, "H", "History"),
+                    Triple(4, "₹", "List"),
+                    Triple(5, "⇄", "Units")
+                )
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(navBg)
+                ) {
+                    HorizontalDivider(thickness = 1.dp, color = navBorder)
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        quickTabs.forEach { (idx, glyph, shortLabel) ->
+                            val active = selectedScreen == idx
+                            val pillColor by animateColorAsState(
+                                targetValue = if (active) activePill else Color.Transparent,
+                                animationSpec = tween(200),
+                                label = "qctab_bg_$idx"
+                            )
+                            val fgColor by animateColorAsState(
+                                targetValue = if (active) activeFg else idleFg,
+                                animationSpec = tween(200),
+                                label = "qctab_fg_$idx"
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(pillColor)
+                                    .clickable { navigateTo(idx) }
+                                    .padding(vertical = 6.dp, horizontal = 2.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.TopEnd) {
+                                        Text(
+                                            text = glyph,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = fgColor,
+                                            lineHeight = 17.sp,
+                                            modifier = Modifier.padding(horizontal = if (idx == 3 && quoteHistory.isNotEmpty()) 6.dp else 0.dp)
+                                        )
+                                        if (idx == 3 && quoteHistory.isNotEmpty()) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .offset(x = 4.dp, y = (-3).dp)
+                                                    .clip(RoundedCornerShape(999.dp))
+                                                    .background(GunneboSky)
+                                                    .padding(horizontal = 3.5.dp, vertical = 0.dp)
+                                            ) {
+                                                Text(
+                                                    text = if (quoteHistory.size > 99) "99+" else "${quoteHistory.size}",
+                                                    fontSize = 8.sp,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = Color.White,
+                                                    lineHeight = 11.sp
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Text(
+                                        text = shortLabel,
+                                        fontSize = 10.sp,
+                                        fontWeight = if (active) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                        color = fgColor,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Clip
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -1033,7 +1145,7 @@ fun DiscountScreen(
     Column(
         Modifier
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Card(
@@ -1477,7 +1589,7 @@ fun QuotationScreen(
     Column(
         Modifier
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Editing Banner if loaded from History
@@ -1684,8 +1796,6 @@ fun QuotationScreen(
                                         .fillMaxWidth()
                                         .clickable {
                                             dealerName = dl.name
-                                            if (customerName.isBlank() && dl.contact.isNotBlank()) customerName = dl.contact
-                                            if (customerPhone.isBlank() && dl.phone.isNotBlank()) customerPhone = dl.phone
                                             dealerDropdownExpanded = false
                                         }
                                         .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -3671,7 +3781,7 @@ fun UnitConverterScreen() {
     Column(
         Modifier
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
