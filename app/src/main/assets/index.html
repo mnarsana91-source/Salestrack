@@ -588,47 +588,97 @@
   body.quote-tab .fab { display: none; }
   input, select, textarea { scroll-margin-bottom: 120px; }
 
-  /* Inline Quick Quote & Reverse Discount Calculator */
+  /* Inline Discount & GST (323 SKUs) — Quote Front Page */
   .qc-card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); box-shadow: var(--shadow), var(--inset-hi);
-    padding: 15px; margin-bottom: 14px;
-    animation: cardIn 0.3s var(--ease) both;
+    padding: 14px; margin-bottom: 12px;
+    animation: cardIn 0.28s var(--ease) both;
   }
-  .qc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-  .qc-title { font-size: 15px; font-weight: 800; letter-spacing: -0.015em; display: flex; align-items: center; gap: 7px; }
-  .qc-seg {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
-    padding: 4px; background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 13px; margin-bottom: 12px;
+  .qc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .qc-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.015em; display: flex; align-items: center; gap: 7px; }
+  .qc-sku-pill {
+    font-size: 11px; font-weight: 700; color: var(--brand-text);
+    background: var(--brand-soft); padding: 2px 8px; border-radius: 999px;
+    font-variant-numeric: tabular-nums;
   }
-  .qc-seg button {
-    padding: 8px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
-    color: var(--muted); transition: background 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  .qc-search-wrap { position: relative; }
+  .qc-search-wrap input {
+    width: 100%; border: 1px solid var(--border); background: var(--surface-2);
+    border-radius: 12px; padding: 11px 38px 11px 12px; outline: none; font-size: 15px;
+    transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease);
   }
-  .qc-seg button.active {
-    background: var(--surface); color: var(--brand);
-    box-shadow: var(--shadow-sm);
+  .qc-search-wrap input:focus {
+    border-color: var(--brand); background: var(--surface);
+    box-shadow: 0 0 0 3px var(--brand-soft);
   }
-  .qc-gst-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .qc-gst-lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 2px; }
-  .qc-result {
-    background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 15px; padding: 12px 13px; margin-top: 12px;
+  .qc-clear-x {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+    color: var(--muted); font-size: 14px; font-weight: 700;
   }
-  .qc-result.ok { border-color: rgba(15, 118, 110, 0.35); background: var(--brand-soft); }
-  .qc-result.warn { border-color: rgba(217, 119, 6, 0.35); background: var(--warn-soft); }
-  .qc-result.danger { border-color: rgba(220, 38, 38, 0.35); background: var(--danger-soft); }
-  .qc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
-  .qc-row span:first-child { color: var(--muted); font-weight: 600; }
-  .qc-row strong { font-variant-numeric: tabular-nums; font-weight: 700; }
-  .qc-row.total { border-top: 1px solid var(--border-strong); margin-top: 6px; padding-top: 8px; font-size: 15px; }
-  .qc-row.total span:first-child { color: var(--text); font-weight: 800; }
-  .qc-row.total strong { font-size: 17px; font-weight: 800; color: var(--brand-text); }
-  .qc-note { font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--warn); }
-  .qc-note.danger { color: var(--danger); }
-  .qc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  .qc-actions .btn.primary { flex: 1; min-width: 180px; }
+  .qc-clear-x:active { background: var(--surface-3); }
+  .qc-dropdown {
+    margin-top: 8px; border: 1px solid var(--brand); border-radius: 13px;
+    background: var(--surface); max-height: 250px; overflow-y: auto;
+    box-shadow: var(--shadow);
+  }
+  .qc-dd-item {
+    width: 100%; text-align: left; padding: 10px 12px; display: block;
+    border-bottom: 1px solid var(--border); transition: background 0.14s ease;
+  }
+  .qc-dd-item:last-child { border-bottom: none; }
+  .qc-dd-item:active { background: var(--surface-2); }
+  .qc-dd-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .qc-dd-name { font-size: 13.5px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qc-dd-custom { font-size: 9.5px; font-weight: 800; color: var(--info); background: var(--info-soft); padding: 1px 6px; border-radius: 999px; flex: none; }
+  .qc-dd-meta { font-size: 11px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qc-dd-prices { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .qc-dd-prices .p-basic { color: var(--brand-text); }
+  .qc-dd-prices .p-mrp { color: var(--info); }
+  .qc-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .qc-mode-chip {
+    padding: 9px 10px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
+    border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
+  }
+  .qc-mode-chip.active {
+    background: var(--brand-soft); border-color: var(--brand); color: var(--brand-text);
+  }
+  .qc-payable {
+    display: flex; overflow: hidden; border-radius: 16px;
+    background: var(--surface); border: 1.2px solid rgba(0, 144, 212, 0.6);
+    box-shadow: var(--shadow); margin-bottom: 12px;
+    animation: cardIn 0.25s var(--ease) both;
+  }
+  .qc-payable-bar { width: 5px; flex: none; background: #0090D4; }
+  .qc-payable-body { flex: 1; padding: 14px 15px; min-width: 0; }
+  .qc-payable-lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .qc-payable-val { font-size: 32px; font-weight: 800; letter-spacing: -0.025em; color: var(--brand-text); font-variant-numeric: tabular-nums; margin: 2px 0 4px; line-height: 1.1; }
+  .qc-payable-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .qc-payable-meta .saved { color: #0090D4; }
+  .qc-payable-meta .gst { color: var(--text); }
+  .qc-payable-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .qc-payable-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .qc-payable-actions .btn { flex: 1; padding: 8px 12px; font-size: 12.5px; }
+  .qc-hint { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .qc-field-auto input { border-color: var(--info) !important; background: var(--surface) !important; }
+  .qc-auto-note { font-size: 11px; font-weight: 600; color: var(--info); margin-top: 3px; }
+  .qc-sep { height: 1px; background: var(--border); margin: 14px 0 12px; }
+  .qc-gst-title { font-size: 14.5px; font-weight: 800; margin-bottom: 6px; }
+  .qc-gst-info { font-size: 11.5px; color: var(--info); background: var(--info-soft); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; font-weight: 600; }
+  .qc-slabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .qc-slab {
+    padding: 8px 4px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
+    border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-2);
+    transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
+  }
+  .qc-slab.active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-text); }
+  .qc-err {
+    margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--danger);
+    background: var(--danger-soft); border-radius: 10px; padding: 9px 11px;
+  }
   .qc-tools-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
   @media (min-width: 640px) { .qc-tools-grid { grid-template-columns: 1fr 1fr; } }
 
@@ -2004,6 +2054,8 @@ function dismissBackupToday() {
 function renderKPIs() {
   const el = document.getElementById("kpiGrid");
   if (!el) return;
+  if (ui.tab === "quote") { el.innerHTML = ""; el.style.display = "none"; return; }
+  el.style.display = "";
   const openOrders = state.orders.filter(o => !["Won", "Lost"].includes(o.stage));
   const pendBook = state.bookings.filter(b => b.status !== "Booked");
   const openPay = state.payments.filter(p => (p.amount - p.paid) > 0);
@@ -2045,12 +2097,6 @@ function renderKPIs() {
     val = fmtCompactINR(sum(pendBook, b => Number(b.value)));
     sub = `${pendBook.length} PO${pendBook.length === 1 ? "" : "s"} awaiting SO`;
     right = `<div class="hero-metric">${pendBook.length}</div><div class="hero-metric-lbl">waiting</div>`;
-  } else if (ui.tab === "quote") {
-    const linked = state.orders.filter(o => o.quoteId).length;
-    eyebrow = `${calcIcon("ico-xs")} Quote & Discount`;
-    val = "Quick Calc";
-    sub = `${linked} quote${linked === 1 ? "" : "s"} in follow-up · 323 Gunnebo SKUs`;
-    right = `<button class="hero-chip brand" style="cursor:pointer" onclick="openQuoteCalc({openScreen:2})">A4 PDF →</button>`;
   } else {
     const totalDue = sum(openPay, p => Math.max(0, Number(p.amount) - Number(p.paid)));
     const aged60 = openPay.filter(p => paymentBucket(p) === "60+").length;
@@ -2424,226 +2470,461 @@ function renderEmpty(icoHtml, title, desc) {
   return `<div class="empty"><div class="empty-ico">${icoHtml}</div><h3>${title}</h3><p>${desc}</p></div>`;
 }
 
-/* ---------- INLINE QUOTE & REVERSE DISCOUNT TAB ---------- */
-let quickQuote = { mode: "basic", gst: 18, price: "", disc: "", target: "", qty: "1", lastEdited: "disc" };
+/* ---------- INLINE DISCOUNT & GST TAB (323 SKUs + CUSTOM ITEMS) ---------- */
+let qcPriceList = [];
+let qcPriceListLoaded = false;
+let qcPriceListError = "";
+let qcPriceListLoading = false;
 
-function computeQuickQuote() {
-  const price = parseFloat(quickQuote.price);
-  const qty = Math.max(1, parseFloat(quickQuote.qty) || 1);
-  const gst = Number(quickQuote.gst) || 0;
-  const mult = 1 + gst / 100;
-  if (!isFinite(price) || price <= 0) return { valid: false };
+let discState = {
+  searchQuery: "",
+  dropdownExpanded: false,
+  selectedProduct: null,
+  useMrpPrice: false,
+  texts: { O: "", P: "", F: "", D: "" },
+  anchors: [],
+  gstPercent: "",
+  msg: ""
+};
 
-  let discPct = 0, discUnit = 0, basicUnit = 0, gstUnit = 0, finalUnit = 0;
-  if (quickQuote.lastEdited === "target" && String(quickQuote.target).trim() !== "") {
-    const target = parseFloat(quickQuote.target);
-    if (!isFinite(target) || target < 0) return { valid: false };
-    finalUnit = target;
-    if (quickQuote.mode === "basic") {
-      basicUnit = target / mult;
-      discUnit = price - basicUnit;
-      discPct = (discUnit / price) * 100;
-    } else {
-      discUnit = price - target;
-      discPct = (discUnit / price) * 100;
-      basicUnit = target / mult;
-    }
-    gstUnit = finalUnit - basicUnit;
-  } else {
-    const rawDisc = parseFloat(quickQuote.disc);
-    discPct = isFinite(rawDisc) ? rawDisc : 0;
-    if (quickQuote.mode === "basic") {
-      discUnit = price * (discPct / 100);
-      basicUnit = price - discUnit;
-      finalUnit = basicUnit * mult;
-    } else {
-      discUnit = price * (discPct / 100);
-      finalUnit = price - discUnit;
-      basicUnit = finalUnit / mult;
-    }
-    gstUnit = finalUnit - basicUnit;
-  }
+const DISC_KEYS = ["O", "P", "F", "D"];
+const DISC_LABELS = {
+  O: "Original amount",
+  P: "Discount %",
+  F: "Net amount (after discount)",
+  D: "Discount amount"
+};
 
+function qcNormalizeItem(obj, isCustom) {
+  const basic = Number(obj.basic) || 0;
+  const mrp = Number(obj.mrp) || 0;
+  const derivedGst = basic > 0 ? Math.round(((mrp / basic) - 1.0) * 100.0) : 18;
+  const gst = isCustom ? (Number(obj.gstPercent) || 18) : (derivedGst > 0 ? derivedGst : 18);
+  const code = String(obj.code || "");
+  const name = String(obj.name || "");
+  const category = String(obj.category || (isCustom ? "Custom Item" : "Standard"));
+  const raw = `${name} ${code} ${category}`.toLowerCase();
   return {
-    valid: true,
-    qty,
-    gst,
-    price,
-    discPct,
-    discUnit,
-    basicUnit,
-    gstUnit,
-    finalUnit,
-    discTotal: discUnit * qty,
-    basicTotal: basicUnit * qty,
-    gstTotal: gstUnit * qty,
-    finalTotal: finalUnit * qty,
-    aboveList: discPct < -0.0001,
-    overHundred: discPct > 100.0001
+    code,
+    name,
+    category,
+    basic,
+    mrp,
+    gstPercent: gst,
+    isCustom: !!isCustom,
+    searchTokens: raw.replace(/[^a-z0-9]+/g, " ").trim(),
+    compactSearch: raw.replace(/[^a-z0-9]+/g, "")
   };
 }
 
-function fmtQcMoney(n) {
-  return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function qcReadCustomProducts() {
+  try {
+    if (window.AndroidBridge && AndroidBridge.getQuoteCalcBackup) {
+      const backup = JSON.parse(AndroidBridge.getQuoteCalcBackup() || "{}");
+      const arr = JSON.parse(backup.customProducts || "[]");
+      if (Array.isArray(arr)) return arr.map(o => qcNormalizeItem(o, true));
+    }
+  } catch (e) {}
+  return [];
 }
 
-function fmtQcPct(n) {
-  return Number(n || 0).toFixed(2).replace(/\.?0+$/, "");
+let qcBaseItems = [];
+function qcRebuildPriceList() {
+  const custom = qcReadCustomProducts();
+  qcPriceList = [...custom, ...qcBaseItems];
 }
 
-function setQuickQuoteMode(mode) {
-  if (quickQuote.mode === mode) return;
-  quickQuote.mode = mode;
-  renderContent();
-}
-
-function setQuickQuoteGst(g) {
-  quickQuote.gst = Number(g);
-  document.querySelectorAll("[data-qc-gst]").forEach(btn => {
-    btn.classList.toggle("active", Number(btn.getAttribute("data-qc-gst")) === quickQuote.gst);
-  });
-  updateQuickQuoteUI("keep");
-}
-
-function onQuickQuoteInput(field, val) {
-  quickQuote[field] = val;
-  if (field === "disc") quickQuote.lastEdited = "disc";
-  if (field === "target") quickQuote.lastEdited = "target";
-  updateQuickQuoteUI(field);
-}
-
-function resetQuickQuote() {
-  quickQuote = { mode: quickQuote.mode, gst: quickQuote.gst, price: "", disc: "", target: "", qty: "1", lastEdited: "disc" };
-  renderContent();
-}
-
-function copyQuickQuote() {
-  const r = computeQuickQuote();
-  if (!r.valid) return toast("Enter a list price first");
-  const modeLbl = quickQuote.mode === "mrp" ? "MRP (Incl. GST)" : "List Basic (Excl. GST)";
-  const lines = [
-    `QuoteCalc Estimate (${modeLbl})`,
-    `List Price: ${fmtQcMoney(r.price)}`,
-    `Discount: ${fmtQcPct(r.discPct)}% (${fmtQcMoney(r.discUnit)}/unit)`,
-    `Net Basic: ${fmtQcMoney(r.basicUnit)}/unit`,
-    `GST (${r.gst}%): ${fmtQcMoney(r.gstUnit)}/unit`,
-    `Final / Unit (Incl. GST): ${fmtQcMoney(r.finalUnit)}`
-  ];
-  if (r.qty > 1) {
-    lines.push(`Qty ${r.qty} Total (Incl. GST): ${fmtQcMoney(r.finalTotal)}`);
+function loadQcPriceList(forceRefresh = false) {
+  if (qcPriceListLoaded) {
+    if (forceRefresh) {
+      qcRebuildPriceList();
+      const pill = document.getElementById("qcSkuPill");
+      if (pill) pill.textContent = `${qcPriceList.length} SKUs`;
+    }
+    return;
   }
+  if (qcPriceListLoading) return;
+  qcPriceListLoading = true;
+  fetch("./pricelist.json")
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then(arr => {
+      qcBaseItems = Array.isArray(arr) ? arr.map(o => qcNormalizeItem(o, false)) : [];
+      qcRebuildPriceList();
+      qcPriceListLoaded = true;
+      qcPriceListError = "";
+      qcPriceListLoading = false;
+      if (ui.tab === "quote") {
+        const pill = document.getElementById("qcSkuPill");
+        if (pill) pill.textContent = `${qcPriceList.length} SKUs`;
+        if (discState.dropdownExpanded) qcRenderDropdown();
+      }
+    })
+    .catch(() => {
+      qcPriceListLoading = false;
+      qcPriceListError = "Price list unavailable in this view — enter amount manually below.";
+      const pill = document.getElementById("qcSkuPill");
+      if (pill) pill.textContent = "Manual mode";
+    });
+}
+
+function qcSearchProducts(query) {
+  const trimmed = String(query || "").trim().toLowerCase();
+  if (!trimmed) return [];
+  const tokens = trimmed.split(/[^a-z0-9]+/).filter(Boolean);
+  const compact = trimmed.replace(/[^a-z0-9]+/g, "");
+  if (!tokens.length && !compact) return [];
+  return qcPriceList.filter(item => {
+    const allMatch = tokens.every(tok => item.searchTokens.includes(tok) || item.compactSearch.includes(tok));
+    return allMatch || (compact.length >= 2 && item.compactSearch.includes(compact));
+  }).slice(0, 30);
+}
+
+function qcF2(x) {
+  const s = Number(x).toFixed(2).replace(/\.?0+$/, "");
+  return (!s || s === "-0") ? "0" : s;
+}
+
+function qcFormatInr(n) {
+  return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function solveDiscount4(a) {
+  let o = a.O, p = a.P, f = a.F, d = a.D;
+  if (o !== undefined && p !== undefined) {
+    d = o * p / 100; f = o - d;
+  } else if (o !== undefined && f !== undefined) {
+    d = o - f; if (o === 0) return null; p = d / o * 100;
+  } else if (o !== undefined && d !== undefined) {
+    f = o - d; if (o === 0) return null; p = d / o * 100;
+  } else if (p !== undefined && f !== undefined) {
+    if (p >= 100) return null; o = f / (1 - p / 100); d = o - f;
+  } else if (p !== undefined && d !== undefined) {
+    if (p <= 0) return null; o = d / (p / 100); f = o - d;
+  } else {
+    o = f + d; if (o === 0) return null; p = d / o * 100;
+  }
+  const res = { O: o, P: p, F: f, D: d };
+  const vals = Object.values(res);
+  const ok = vals.every(v => isFinite(v) && v >= -1e-9) && res.P <= 100.0001 && res.F <= res.O + 1e-9;
+  return ok ? res : null;
+}
+
+function qcUpdateField(k, raw) {
+  const t = String(raw || "").replace(/[^0-9.]/g, "");
+  const m = { ...discState.texts, [k]: t };
+  let a = discState.anchors.filter(x => x !== k);
+  if (t.length > 0) a = [...a, k].slice(-2);
+  discState.msg = "";
+  const others = DISC_KEYS.filter(x => !a.includes(x));
+  if (a.length === 2) {
+    const vals = {};
+    let ready = true;
+    for (const ak of a) {
+      const n = Number(m[ak]);
+      if (m[ak] === "" || !isFinite(n) || isNaN(n)) ready = false;
+      else vals[ak] = n;
+    }
+    const r = ready ? solveDiscount4(vals) : null;
+    if (!r) {
+      others.forEach(x => { m[x] = ""; });
+      if (ready) discState.msg = "These values don't work together. Net amount can't be higher than original, and discount can't be over 100%.";
+    } else {
+      others.forEach(x => { m[x] = qcF2(r[x]); });
+    }
+  } else {
+    others.forEach(x => { m[x] = ""; });
+  }
+  discState.texts = m;
+  discState.anchors = a;
+  qcSyncDiscountUI(k);
+}
+
+function qcComputeTax() {
+  const rawNet = discState.texts.F;
+  const netVal = rawNet !== "" && isFinite(Number(rawNet)) ? Number(rawNet) : null;
+  const rawGst = discState.gstPercent;
+  const gstRate = rawGst !== "" && isFinite(Number(rawGst)) ? Number(rawGst) : 0;
+  const hasGst = rawGst !== "" && gstRate > 0;
+  const taxableAmt = netVal !== null
+    ? (discState.useMrpPrice && hasGst ? netVal / (1 + gstRate / 100) : netVal)
+    : null;
+  const gstAmt = (netVal !== null && hasGst)
+    ? (discState.useMrpPrice ? netVal - taxableAmt : netVal * gstRate / 100)
+    : 0;
+  const grandTotal = netVal !== null
+    ? (discState.useMrpPrice ? netVal : netVal + gstAmt)
+    : null;
+  const hasValidResult = DISC_KEYS.every(k => discState.texts[k] !== "") && !discState.msg && grandTotal !== null;
+  return { netVal, gstRate, hasGst, taxableAmt, gstAmt, grandTotal, hasValidResult };
+}
+
+function qcApplyProductByIndex(idx) {
+  const matches = qcSearchProducts(discState.searchQuery);
+  const item = matches[idx];
+  if (!item) return;
+  qcApplyProduct(item, discState.useMrpPrice);
+}
+
+function qcApplyProduct(item, useMrp) {
+  discState.selectedProduct = item;
+  discState.useMrpPrice = !!useMrp;
+  discState.searchQuery = item.name;
+  discState.dropdownExpanded = false;
+  discState.gstPercent = qcF2(item.gstPercent || 18);
+  const chosen = useMrp ? item.mrp : item.basic;
+  qcUpdateField("O", qcF2(chosen));
+  renderContent();
+}
+
+function qcTogglePriceMode(useMrp) {
+  if (discState.useMrpPrice === useMrp && !discState.selectedProduct) return;
+  discState.useMrpPrice = useMrp;
+  if (discState.selectedProduct) {
+    qcApplyProduct(discState.selectedProduct, useMrp);
+  } else {
+    renderContent();
+  }
+}
+
+function qcOnSearchInput(val) {
+  discState.searchQuery = val;
+  discState.dropdownExpanded = val.trim().length > 0;
+  if (discState.selectedProduct && val !== discState.selectedProduct.name) {
+    discState.selectedProduct = null;
+  }
+  const clearBtn = document.getElementById("qcSearchClear");
+  if (clearBtn) clearBtn.style.display = val ? "grid" : "none";
+  qcRenderDropdown();
+}
+
+function qcClearSearch() {
+  discState.searchQuery = "";
+  discState.selectedProduct = null;
+  discState.dropdownExpanded = false;
+  renderContent();
+}
+
+function qcOnGstInput(val) {
+  discState.gstPercent = String(val || "").replace(/[^0-9.]/g, "");
+  qcSyncDiscountUI("GST");
+}
+
+function qcSetGstSlab(slab) {
+  discState.gstPercent = discState.gstPercent === slab ? "" : slab;
+  const inp = document.getElementById("qcGstInput");
+  if (inp) inp.value = discState.gstPercent;
+  qcSyncDiscountUI("GST");
+}
+
+function qcClearAllDiscount() {
+  discState = {
+    searchQuery: "",
+    dropdownExpanded: false,
+    selectedProduct: null,
+    useMrpPrice: false,
+    texts: { O: "", P: "", F: "", D: "" },
+    anchors: [],
+    gstPercent: "",
+    msg: ""
+  };
+  renderContent();
+}
+
+function qcCopyDiscountResult() {
+  const tx = qcComputeTax();
+  if (!tx.hasValidResult) return toast("Enter any 2 discount values first");
+  const lines = [];
+  if (discState.selectedProduct) {
+    lines.push(`${discState.selectedProduct.name} (${discState.selectedProduct.code})`);
+  }
+  lines.push(`Mode: ${discState.useMrpPrice ? "Inclusive (MRP)" : "Basic Price"}`);
+  lines.push(`Original: ${qcFormatInr(Number(discState.texts.O))}`);
+  lines.push(`Discount: ${discState.texts.P}% (${qcFormatInr(Number(discState.texts.D))})`);
+  lines.push(`Net Amount: ${qcFormatInr(Number(discState.texts.F))}`);
+  if (tx.hasGst) {
+    lines.push(discState.useMrpPrice
+      ? `Incl. GST (${qcF2(tx.gstRate)}%): ${qcFormatInr(tx.gstAmt)} | Basic Excl. GST: ${qcFormatInr(tx.taxableAmt)}`
+      : `GST (+${qcF2(tx.gstRate)}%): ${qcFormatInr(tx.gstAmt)}`);
+  }
+  lines.push(`Final Payable: ${qcFormatInr(tx.grandTotal)}`);
   const txt = lines.join("\n");
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(() => toast("Estimate copied")).catch(() => fallbackCopy(txt));
+      navigator.clipboard.writeText(txt).then(() => toast("Discount summary copied")).catch(() => qcFallbackCopy(txt));
       return;
     }
   } catch (e) {}
-  fallbackCopy(txt);
+  qcFallbackCopy(txt);
 }
 
-function fallbackCopy(txt) {
+function qcFallbackCopy(txt) {
   const ta = document.createElement("textarea");
   ta.value = txt;
   ta.style.position = "fixed";
   ta.style.opacity = "0";
   document.body.appendChild(ta);
   ta.select();
-  try { document.execCommand("copy"); toast("Estimate copied"); } catch (e) { toast("Copy failed"); }
+  try { document.execCommand("copy"); toast("Discount summary copied"); } catch (e) { toast("Copy failed"); }
   ta.remove();
 }
 
-function renderQuickQuoteResultHtml(r) {
-  if (!r.valid) {
-    return `<div class="qc-result">
-      <div class="qc-row"><span>Enter a List Price above</span><strong>—</strong></div>
-      <div style="font-size:12px;color:var(--muted);margin-top:4px">Type <b>Discount %</b> for final price, or type <b>Target Price</b> to reverse-calculate discount automatically.</div>
-    </div>`;
+function qcBuildDropdownHtml() {
+  if (!discState.dropdownExpanded || !discState.searchQuery.trim()) return "";
+  if (!qcPriceListLoaded && qcPriceListError) {
+    return `<div class="qc-dropdown"><div style="padding:12px;font-size:12.5px;color:var(--muted)">${esc(qcPriceListError)}</div></div>`;
   }
-  const tone = r.overHundred ? "danger" : (r.aboveList ? "warn" : "ok");
-  const qtyNote = r.qty > 1 ? ` × ${r.qty}` : "";
-  return `<div class="qc-result ${tone}">
-    <div class="qc-row"><span>Discount${qtyNote}</span><strong>${fmtQcPct(r.discPct)}% (${fmtQcMoney(r.discTotal)})</strong></div>
-    <div class="qc-row"><span>Taxable Basic${qtyNote}</span><strong>${fmtQcMoney(r.basicTotal)}</strong></div>
-    <div class="qc-row"><span>GST @ ${r.gst}%${qtyNote}</span><strong>${fmtQcMoney(r.gstTotal)}</strong></div>
-    <div class="qc-row total"><span>Final${qtyNote} (Incl. GST)</span><strong>${fmtQcMoney(r.finalTotal)}</strong></div>
-    ${r.qty > 1 ? `<div class="qc-row" style="padding-top:2px;font-size:12px"><span>Per Unit (Incl. GST)</span><strong>${fmtQcMoney(r.finalUnit)}</strong></div>` : ""}
-    ${r.overHundred ? `<div class="qc-note danger">Discount exceeds 100% — check target price</div>` : (r.aboveList ? `<div class="qc-note">Target is above list price (negative discount)</div>` : "")}
-  </div>`;
+  const matches = qcSearchProducts(discState.searchQuery);
+  if (!matches.length) {
+    return `<div class="qc-dropdown"><div style="padding:12px;font-size:12.5px;color:var(--muted)">No matching product found</div></div>`;
+  }
+  return `<div class="qc-dropdown">${matches.map((item, idx) => `
+    <button type="button" class="qc-dd-item" onclick="qcApplyProductByIndex(${idx})">
+      <div class="qc-dd-top">
+        <span class="qc-dd-name">${esc(item.name)}</span>
+        ${item.isCustom ? `<span class="qc-dd-custom">CUSTOM</span>` : ""}
+      </div>
+      <div class="qc-dd-meta">${esc(item.code)} • ${esc(item.category)}</div>
+      <div class="qc-dd-prices">
+        <span class="p-basic">Basic: ${qcFormatInr(item.basic)}</span>
+        <span class="p-mrp">Incl.: ${qcFormatInr(item.mrp)}</span>
+      </div>
+    </button>
+  `).join("")}</div>`;
 }
 
-function updateQuickQuoteUI(activeField) {
-  const r = computeQuickQuote();
-  const resEl = document.getElementById("qcResultBox");
-  if (resEl) resEl.innerHTML = renderQuickQuoteResultHtml(r);
-  if (r.valid) {
-    const discEl = document.getElementById("qcDisc");
-    const tgtEl = document.getElementById("qcTarget");
-    if (activeField !== "disc" && quickQuote.lastEdited === "target" && discEl) {
-      discEl.value = r.discPct.toFixed(2).replace(/\.?0+$/, "");
-      quickQuote.disc = discEl.value;
-    }
-    if (activeField !== "target" && quickQuote.lastEdited === "disc" && tgtEl) {
-      tgtEl.value = r.finalUnit.toFixed(2).replace(/\.?0+$/, "");
-      quickQuote.target = tgtEl.value;
-    }
-  } else {
-    const discEl = document.getElementById("qcDisc");
-    const tgtEl = document.getElementById("qcTarget");
-    if (activeField === "price" && !quickQuote.price) {
-      if (discEl && quickQuote.lastEdited === "target") discEl.value = "";
-      if (tgtEl && quickQuote.lastEdited === "disc") tgtEl.value = "";
-    }
+function qcRenderDropdown() {
+  const host = document.getElementById("qcDropdownHost");
+  if (host) host.innerHTML = qcBuildDropdownHtml();
+}
+
+function qcBuildPayableHtml(tx) {
+  if (!tx.hasValidResult) return "";
+  const title = (discState.useMrpPrice && tx.hasGst)
+    ? `Final Payable (MRP Incl. ${qcF2(tx.gstRate)}% GST)`
+    : (discState.useMrpPrice ? "Final Payable (MRP Inclusive)"
+      : (tx.hasGst ? `Final Payable (Incl. ${qcF2(tx.gstRate)}% GST)` : "Final Payable"));
+  return `
+    <div class="qc-payable">
+      <div class="qc-payable-bar"></div>
+      <div class="qc-payable-body">
+        <div class="qc-payable-lbl">${title}</div>
+        <div class="qc-payable-val">${qcFormatInr(tx.grandTotal)}</div>
+        <div class="qc-payable-meta">
+          <span class="saved">Saved: ${esc(discState.texts.D)} (${esc(discState.texts.P)}%)</span>
+          ${tx.hasGst ? `<span class="gst">${discState.useMrpPrice ? "Incl. GST: " : "GST: +"}${qcF2(tx.gstAmt)}</span>` : ""}
+        </div>
+        ${(discState.useMrpPrice && tx.hasGst && tx.taxableAmt !== null)
+          ? `<div class="qc-payable-sub">Excl. GST (Basic): ${qcFormatInr(tx.taxableAmt)} • GST already included</div>` : ""}
+        <div class="qc-payable-actions">
+          <button type="button" class="btn" onclick="qcCopyDiscountResult()">${ICO.copy("ico-xs")} Copy</button>
+          <button type="button" class="btn primary" onclick="openQuoteCalc({openScreen:2})">${ICO.doc("ico-xs")} Make Quotation</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function qcSyncDiscountUI(activeKey) {
+  DISC_KEYS.forEach(k => {
+    const inp = document.getElementById("qcDisc_" + k);
+    const wrap = document.getElementById("qcWrap_" + k);
+    const note = document.getElementById("qcNote_" + k);
+    const computed = !discState.anchors.includes(k) && discState.texts[k] !== "";
+    if (inp && activeKey !== k) inp.value = discState.texts[k];
+    if (wrap) wrap.classList.toggle("qc-field-auto", computed);
+    if (note) note.style.display = computed ? "" : "none";
+  });
+
+  const tx = qcComputeTax();
+  const payHost = document.getElementById("qcPayableHost");
+  if (payHost) payHost.innerHTML = qcBuildPayableHtml(tx);
+
+  const gstAmtEl = document.getElementById("qcGstAmt");
+  if (gstAmtEl) gstAmtEl.value = (tx.netVal !== null && tx.hasGst) ? qcF2(tx.gstAmt) : "";
+
+  document.querySelectorAll("[data-qc-slab]").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-qc-slab") === discState.gstPercent);
+  });
+
+  const errEl = document.getElementById("qcErrBox");
+  if (errEl) {
+    errEl.textContent = discState.msg;
+    errEl.style.display = discState.msg ? "" : "none";
   }
 }
 
 function renderQuoteTab() {
-  const r = computeQuickQuote();
-  const gstRates = [0, 5, 12, 18, 28];
-  const priceLabel = quickQuote.mode === "mrp" ? "MRP / Unit (Incl. GST) ₹" : "List Basic / Unit (Excl. GST) ₹";
+  loadQcPriceList(true);
+  const tx = qcComputeTax();
+  const sel = discState.selectedProduct;
+  const basicLbl = sel ? `Basic (${qcFormatInr(sel.basic)})` : "Basic Price";
+  const mrpLbl = sel ? `Inclusive (${qcFormatInr(sel.mrp)})` : "Inclusive (MRP)";
+  const skuLabel = qcPriceListLoaded ? `${qcPriceList.length} SKUs` : (qcPriceListError ? "Manual" : "Loading…");
+
   return `
     <div class="qc-card">
       <div class="qc-head">
-        <div class="qc-title">${calcIcon("ico-sm")} Quick Discount & Reverse Calc</div>
-        <button class="btn-xs" onclick="resetQuickQuote()">Reset</button>
+        <div class="qc-title">${calcIcon("ico-sm")} Discount & GST</div>
+        <span class="qc-sku-pill" id="qcSkuPill">${skuLabel}</span>
       </div>
-      <div class="qc-seg">
-        <button class="${quickQuote.mode === "basic" ? "active" : ""}" onclick="setQuickQuoteMode('basic')">List Basic (Excl. GST)</button>
-        <button class="${quickQuote.mode === "mrp" ? "active" : ""}" onclick="setQuickQuoteMode('mrp')">MRP (Incl. GST)</button>
+      <div class="qc-search-wrap">
+        <input id="qcSearchInput" type="text" autocomplete="off"
+          placeholder="Search name, model, size or code…"
+          value="${esc(discState.searchQuery)}"
+          oninput="qcOnSearchInput(this.value)" />
+        <button type="button" id="qcSearchClear" class="qc-clear-x" style="display:${discState.searchQuery ? "grid" : "none"}" onclick="qcClearSearch()" aria-label="Clear search">✕</button>
       </div>
-      <div class="qc-gst-row">
-        <span class="qc-gst-lbl">GST</span>
-        ${gstRates.map(g => `<button class="chip ${Number(quickQuote.gst) === g ? "active" : ""}" data-qc-gst="${g}" onclick="setQuickQuoteGst(${g})">${g}%</button>`).join("")}
-      </div>
-      <div class="form-grid cols-2">
-        <div class="field">
-          <label for="qcPrice">${priceLabel}</label>
-          <input id="qcPrice" type="number" inputmode="decimal" step="any" placeholder="e.g. 100000" value="${esc(quickQuote.price)}" oninput="onQuickQuoteInput('price', this.value)" />
-        </div>
-        <div class="field">
-          <label for="qcQty">Quantity</label>
-          <input id="qcQty" type="number" inputmode="decimal" step="1" min="1" placeholder="1" value="${esc(quickQuote.qty)}" oninput="onQuickQuoteInput('qty', this.value)" />
-        </div>
-        <div class="field">
-          <label for="qcDisc">Discount (%)</label>
-          <input id="qcDisc" type="number" inputmode="decimal" step="any" placeholder="e.g. 18" value="${esc(quickQuote.disc)}" oninput="onQuickQuoteInput('disc', this.value)" />
-        </div>
-        <div class="field">
-          <label for="qcTarget">Target / Unit (Incl. GST) ₹</label>
-          <input id="qcTarget" type="number" inputmode="decimal" step="any" placeholder="Auto-calculates Disc %" value="${esc(quickQuote.target)}" oninput="onQuickQuoteInput('target', this.value)" />
-        </div>
-      </div>
-      <div id="qcResultBox">${renderQuickQuoteResultHtml(r)}</div>
-      <div class="qc-actions">
-        <button class="btn" onclick="copyQuickQuote()">${ICO.copy("ico-xs")} Copy</button>
-        <button class="btn primary" onclick="openQuoteCalc({openScreen:2})">${ICO.doc("ico-xs")} Make A4 Quotation</button>
+      <div id="qcDropdownHost">${qcBuildDropdownHtml()}</div>
+      <div class="qc-mode-row">
+        <button type="button" class="qc-mode-chip ${!discState.useMrpPrice ? "active" : ""}" onclick="qcTogglePriceMode(false)">${esc(basicLbl)}</button>
+        <button type="button" class="qc-mode-chip ${discState.useMrpPrice ? "active" : ""}" onclick="qcTogglePriceMode(true)">${esc(mrpLbl)}</button>
       </div>
     </div>
 
-    <div class="d360-sec" style="margin-top:4px">Gunnebo / Steelage QuoteCalc Tools</div>
+    <div id="qcPayableHost">${qcBuildPayableHtml(tx)}</div>
+
+    <div class="qc-card">
+      <div class="qc-hint">Enter any two discount values, plus optional GST %.</div>
+      <div class="form-grid cols-2">
+        ${DISC_KEYS.map(k => {
+          const computed = !discState.anchors.includes(k) && discState.texts[k] !== "";
+          const ph = k === "P" ? "e.g. 15" : "0.00";
+          return `<div class="field ${computed ? "qc-field-auto" : ""}" id="qcWrap_${k}">
+            <label for="qcDisc_${k}">${DISC_LABELS[k]}${k === "P" ? " (%)" : " (₹)"}</label>
+            <input id="qcDisc_${k}" type="number" inputmode="decimal" step="any" placeholder="${ph}"
+              value="${esc(discState.texts[k])}" oninput="qcUpdateField('${k}', this.value)" />
+            <div class="qc-auto-note" id="qcNote_${k}" style="display:${computed ? "" : "none"}">Calculated automatically</div>
+          </div>`;
+        }).join("")}
+      </div>
+
+      <div class="qc-sep"></div>
+      <div class="qc-gst-title">GST Details</div>
+      ${discState.useMrpPrice ? `<div class="qc-gst-info">Inclusive mode active — GST is already included in the price, so tapping a slab shows the tax breakup without adding GST again.</div>` : ""}
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label for="qcGstInput">GST %</label>
+          <input id="qcGstInput" type="number" inputmode="decimal" step="any" placeholder="e.g. 18"
+            value="${esc(discState.gstPercent)}" oninput="qcOnGstInput(this.value)" />
+        </div>
+        <div class="field">
+          <label for="qcGstAmt">${discState.useMrpPrice ? "GST Included (₹)" : "GST Amount (+) (₹)"}</label>
+          <input id="qcGstAmt" type="text" readonly value="${(tx.netVal !== null && tx.hasGst) ? esc(qcF2(tx.gstAmt)) : ""}" placeholder="—" />
+        </div>
+      </div>
+      <div class="qc-slabs">
+        ${["5", "12", "18", "28"].map(slab => `<button type="button" class="qc-slab ${discState.gstPercent === slab ? "active" : ""}" data-qc-slab="${slab}" onclick="qcSetGstSlab('${slab}')">${slab}%</button>`).join("")}
+      </div>
+
+      <div id="qcErrBox" class="qc-err" style="display:${discState.msg ? "" : "none"}">${esc(discState.msg)}</div>
+      <button type="button" class="btn" style="width:100%;margin-top:12px" onclick="qcClearAllDiscount()">Clear all</button>
+    </div>
+
+    <div class="d360-sec" style="margin-top:4px">More QuoteCalc Tools</div>
     <div class="qc-tools-grid">
       ${menuTile(ICO.doc(), "info", "Make Quotation (A4 PDF)", "Multi-item branded quote, reverse target & PDF", "openQuoteCalc({openScreen:2})")}
-      ${menuTile(calcIcon(), "", "Discount & GST (323 SKUs)", "Pick any product, MRP/Basic & GST solver", "openQuoteCalc({openScreen:1})")}
       ${menuTile(ICO.clock(), "warn", "Quotation History", "View, edit, share PDF or add to follow-up", "openQuoteCalc({openScreen:3})")}
       ${menuTile(ICO.pkg(), "ok", "Price List & Add Item", "Browse 323 SKUs or add custom products", "openQuoteCalc({openScreen:4})")}
       ${menuTile(ICO.bolt(), "", "Standard Calculator", "Fast arithmetic & percent keys", "openQuoteCalc({openScreen:0})")}
