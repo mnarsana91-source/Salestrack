@@ -85,6 +85,15 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
+    private val quoteCalcLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        webView.evaluateJavascript(
+            "if(window.__applyPendingNativeActions){window.__applyPendingNativeActions();}",
+            null
+        )
+    }
+
     private val fileExportLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -442,6 +451,38 @@ class MainActivity : AppCompatActivity() {
                 .put("enabled", AppStateStore.isDigestEnabled(applicationContext))
                 .put("time", AppStateStore.getDigestTime(applicationContext))
                 .toString()
+        }
+
+        @JavascriptInterface
+        fun openQuoteCalc(optionsJson: String) {
+            runOnUiThread {
+                val opts = try { JSONObject(optionsJson) } catch (_: Exception) { JSONObject() }
+                val intent = Intent(this@MainActivity, QuoteCalcActivity::class.java).apply {
+                    putExtra("open_screen", opts.optInt("openScreen", 2))
+                    putExtra("prefill_dealer_name", opts.optString("prefillDealerName", ""))
+                    putExtra("load_quote_id", opts.optString("loadQuoteId", ""))
+                    putExtra("dealers_json", opts.optString("dealersJson", "[]"))
+                    putExtra("linked_quote_ids_json", opts.optString("linkedQuoteIdsJson", "[]"))
+                    putExtra("is_dark", opts.optBoolean("isDark", false))
+                }
+                appLock.suppressNextAutoLock()
+                quoteCalcLauncher.launch(intent)
+            }
+        }
+
+        @JavascriptInterface
+        fun consumePendingQuotes(): String {
+            return QuoteCalcBridge.consumePendingQuotes(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun getQuoteCalcBackup(): String {
+            return QuoteCalcBridge.exportBackupJson(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun restoreQuoteCalcBackup(json: String): Boolean {
+            return QuoteCalcBridge.importBackupJson(applicationContext, json)
         }
 
         @JavascriptInterface

@@ -790,6 +790,35 @@
     .toast { bottom: 28px; }
   }
 
+  @keyframes barGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  .topbar { transition: box-shadow 0.22s var(--ease), border-color 0.22s var(--ease); }
+  .topbar.scrolled { box-shadow: 0 6px 22px -12px rgba(12, 20, 36, 0.28); border-bottom-color: var(--border-strong); }
+  .pay-bar > div, .rep-dealer-bar > div, .rep-bar-won, .rep-bar-lost {
+    transform-origin: left center;
+    animation: barGrow 0.6s var(--ease) both;
+  }
+  .snooze-group {
+    display: inline-flex; align-items: stretch; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface-2); overflow: hidden;
+  }
+  .snooze-group button {
+    padding: 5.5px 8px; font-size: 11.5px; font-weight: 700; color: var(--text-2);
+    border-right: 1px solid var(--border); transition: background 0.14s ease;
+  }
+  .snooze-group button:last-child { border-right: none; }
+  .snooze-group button:active { background: var(--surface-3); }
+  .modal-grab { cursor: grab; touch-action: none; }
+  .modal-hdr { touch-action: none; }
+  @media (max-width: 400px) {
+    .topbar-inner { padding: 9px 11px; gap: 6px; }
+    .top-actions { gap: 5px; }
+    .icon-btn { height: 34px; min-width: 34px; padding: 0 8px; }
+    #themeBtn { display: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -813,6 +842,9 @@
       </div>
     </div>
     <div class="top-actions">
+      <button class="icon-btn" onclick="openQuoteCalc({openScreen:2})" aria-label="QuoteCalc" title="Gunnebo QuoteCalc">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/></svg>
+      </button>
       <button class="icon-btn" onclick="openMonthlyReportModal()" aria-label="Monthly Report" title="Monthly Report">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-7"/></svg>
       </button>
@@ -1198,10 +1230,35 @@ function applyTheme() {
   try { if (window.AndroidBridge && AndroidBridge.setTheme) AndroidBridge.setTheme(isDark); } catch (e) {}
 }
 
+function openQuoteCalc(opts = {}) {
+  try {
+    if (window.AndroidBridge && AndroidBridge.openQuoteCalc) {
+      const linked = (state.orders || []).map(o => o.quoteId).filter(Boolean);
+      const payload = {
+        openScreen: opts.openScreen !== undefined ? opts.openScreen : 2,
+        prefillDealerName: opts.prefillDealerName || "",
+        loadQuoteId: opts.loadQuoteId || "",
+        dealersJson: JSON.stringify(state.dealers || []),
+        linkedQuoteIdsJson: JSON.stringify(linked),
+        isDark: state.theme === "dark"
+      };
+      AndroidBridge.openQuoteCalc(JSON.stringify(payload));
+      return;
+    }
+  } catch (e) {}
+  toast("QuoteCalc opens inside the Android app");
+}
+
+function calcIcon(c="ico") {
+  return _svg(c, '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/>');
+}
+
 /* ---------- MORE MENU ---------- */
 function openMoreMenu() {
   openModal("Menu", `
     <div class="menu-list">
+      ${menuTile(calcIcon(), "info", "QuoteCalc (Gunnebo / Steelage)", "323 SKUs, reverse target discount & A4 PDF", "closeModal();openQuoteCalc({openScreen:2})")}
+      ${menuTile(ICO.doc(), "", "Quotation History", "View, edit, share PDF or add to follow-up", "closeModal();openQuoteCalc({openScreen:3})")}
       ${menuTile(ICO.chart(), "", "Monthly report", "Won/lost orders, collections & top dealers", "openMonthlyReportModal()")}
       ${menuTile(ICO.copy(), "info", "Copy summary", "Copy this view to share on WhatsApp", "closeModal();copyCurrentSummary()")}
       ${menuTile(ICO.upload(), "ok", "Import dealers", "Bulk add from CSV or Excel (.xlsx)", "openDealerImportModal()")}
@@ -1499,49 +1556,151 @@ function buildNativeSnapshot() {
   };
 }
 
+function buildFullBackupJson() {
+  const payload = { ...state };
+  try {
+    if (window.AndroidBridge && AndroidBridge.getQuoteCalcBackup) {
+      const qcRaw = AndroidBridge.getQuoteCalcBackup();
+      if (qcRaw) payload.quoteCalcBackup = JSON.parse(qcRaw);
+    }
+  } catch (e) {}
+  return JSON.stringify(payload, null, 2);
+}
+
 function syncReminders() {
   try {
     if (window.AndroidBridge) {
       if (AndroidBridge.setReminders) AndroidBridge.setReminders(JSON.stringify(buildReminders()));
       if (AndroidBridge.syncNativeState) AndroidBridge.syncNativeState(JSON.stringify(buildNativeSnapshot()));
-      if (AndroidBridge.cacheBackup) AndroidBridge.cacheBackup(JSON.stringify(state, null, 2));
+      if (AndroidBridge.cacheBackup) AndroidBridge.cacheBackup(buildFullBackupJson());
     }
   } catch (e) {}
 }
 
+function applySingleQuoteFollowup(q) {
+  const dName = String(q.dealerName || q.customerCompany || "Walk-in Dealer").trim();
+  const key = dName.toLowerCase();
+  let dealer = state.dealers.find(d => String(d.name || "").trim().toLowerCase() === key);
+  let createdDealerId = null;
+  if (!dealer) {
+    dealer = {
+      id: uid("d"),
+      name: dName,
+      contact: String(q.customerName || "").trim(),
+      phone: String(q.customerPhone || "").replace(/[^\d+]/g, "").slice(-13),
+      city: ""
+    };
+    state.dealers.push(dealer);
+    createdDealerId = dealer.id;
+  }
+  const valueInclGst = Math.round(Number(q.grandTotal) || 0);
+  const existing = q.quoteId ? state.orders.find(o => o.quoteId === q.quoteId) : null;
+  if (existing) {
+    const snapshot = JSON.parse(JSON.stringify(existing));
+    existing.dealerId = dealer.id;
+    existing.customer = String(q.customerCompany || q.customerName || existing.customer || "").trim();
+    existing.product = String(q.itemsSummary || existing.product || "").trim();
+    existing.value = valueInclGst;
+    existing.quoteRef = q.quoteRef || existing.quoteRef || "";
+    if (!Array.isArray(existing.remarks)) existing.remarks = [];
+    existing.remarks.push({ date: localDateStr(), text: `Revised ${q.fullRemark || ("Quote " + q.quoteRef)}` });
+    if (["Won", "Lost"].includes(existing.stage) === false && !existing.nextDate) {
+      existing.nextDate = addDays(localDateStr(), 2);
+    }
+    return { mode: "updated", orderId: existing.id, snapshot, createdDealerId, quoteRef: q.quoteRef || "Quote" };
+  }
+  const newOrder = {
+    id: uid("o"),
+    dealerId: dealer.id,
+    type: "Sales",
+    customer: String(q.customerCompany || q.customerName || "").trim(),
+    product: String(q.itemsSummary || ("Quotation " + (q.quoteRef || ""))).trim(),
+    value: valueInclGst,
+    stage: "Quote Sent",
+    nextDate: addDays(localDateStr(), 2),
+    closedDate: "",
+    quoteId: q.quoteId || "",
+    quoteRef: q.quoteRef || "",
+    remarks: [{ date: localDateStr(), text: String(q.fullRemark || ("Added quote " + (q.quoteRef || ""))) }]
+  };
+  state.orders.unshift(newOrder);
+  return { mode: "added", orderId: newOrder.id, snapshot: null, createdDealerId, quoteRef: q.quoteRef || "Quote" };
+}
+
 window.__applyPendingNativeActions = function () {
+  let changed = false;
+  let toastMsg = "";
+  let undoFn = null;
+
   try {
-    if (!window.AndroidBridge || !AndroidBridge.consumePendingActions) return;
-    const raw = AndroidBridge.consumePendingActions();
-    if (!raw || raw === "[]") return;
-    const actions = JSON.parse(raw);
-    if (!Array.isArray(actions) || !actions.length) return;
-    let changed = false;
-    let doneCount = 0;
-    let snoozeCount = 0;
-    actions.forEach(a => {
-      const x = state.todos.find(t => t.id === a.id);
-      if (!x) return;
-      if (a.type === "done" && !x.done) {
-        completeTodoWithRepeat(x);
-        doneCount++;
-        changed = true;
-      } else if (a.type === "snooze" && a.snoozeUntil) {
-        const dt = new Date(Number(a.snoozeUntil));
-        x.due = localDateStr(dt);
-        x.time = String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0");
-        x.remind = "0";
-        snoozeCount++;
-        changed = true;
+    if (window.AndroidBridge && AndroidBridge.consumePendingActions) {
+      const raw = AndroidBridge.consumePendingActions();
+      if (raw && raw !== "[]") {
+        const actions = JSON.parse(raw);
+        let doneCount = 0;
+        let snoozeCount = 0;
+        if (Array.isArray(actions)) {
+          actions.forEach(a => {
+            const x = state.todos.find(t => t.id === a.id);
+            if (!x) return;
+            if (a.type === "done" && !x.done) {
+              completeTodoWithRepeat(x);
+              doneCount++;
+              changed = true;
+            } else if (a.type === "snooze" && a.snoozeUntil) {
+              const dt = new Date(Number(a.snoozeUntil));
+              x.due = localDateStr(dt);
+              x.time = String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0");
+              x.remind = "0";
+              snoozeCount++;
+              changed = true;
+            }
+          });
+        }
+        if (doneCount) toastMsg = `${doneCount} task${doneCount === 1 ? "" : "s"} marked done from notification`;
+        else if (snoozeCount) toastMsg = `Reminder snoozed 1 hour`;
       }
-    });
-    if (changed) {
-      saveState();
-      render();
-      if (doneCount) toast(`${doneCount} task${doneCount === 1 ? "" : "s"} marked done from notification`);
-      else if (snoozeCount) toast(`Reminder snoozed 1 hour`);
     }
   } catch (e) {}
+
+  try {
+    if (window.AndroidBridge && AndroidBridge.consumePendingQuotes) {
+      const qRaw = AndroidBridge.consumePendingQuotes();
+      if (qRaw && qRaw !== "[]") {
+        const quotes = JSON.parse(qRaw);
+        if (Array.isArray(quotes) && quotes.length > 0) {
+          const results = quotes.map(applySingleQuoteFollowup);
+          changed = true;
+          ui.tab = "orders";
+          const last = results[results.length - 1];
+          toastMsg = results.length === 1
+            ? (last.mode === "updated" ? `Updated ${last.quoteRef} in Order Follow-up` : `Added ${last.quoteRef} to Order Follow-up`)
+            : `Synced ${results.length} quotes to Order Follow-up`;
+          undoFn = () => {
+            results.slice().reverse().forEach(r => {
+              if (r.mode === "added") {
+                state.orders = state.orders.filter(o => o.id !== r.orderId);
+              } else if (r.mode === "updated" && r.snapshot) {
+                const idx = state.orders.findIndex(o => o.id === r.orderId);
+                if (idx >= 0) state.orders[idx] = r.snapshot;
+              }
+              if (r.createdDealerId) {
+                const used = state.orders.some(o => o.dealerId === r.createdDealerId);
+                if (!used) state.dealers = state.dealers.filter(d => d.id !== r.createdDealerId);
+              }
+            });
+            saveState(); render();
+          };
+        }
+      }
+    }
+  } catch (e) {}
+
+  if (changed) {
+    saveState();
+    render();
+    if (toastMsg) toast(toastMsg, undoFn);
+  }
 };
 
 function testReminder() {
@@ -2001,6 +2160,7 @@ function renderOrderCard(o, showTabTag = false) {
       </div>
       <div class="badges">
         ${showTabTag ? `<span class="badge brand">Order</span>` : ""}
+        ${o.quoteRef ? `<span class="badge info">${esc(o.quoteRef)}</span>` : ""}
         <span class="badge ${o.type === "Service" ? "warn" : "info"}">${esc(o.type)}</span>
         <span class="badge ${stageClass}">${esc(o.stage)}</span>
         ${active ? dueBadge(o.nextDate) : ""}
@@ -2010,10 +2170,13 @@ function renderOrderCard(o, showTabTag = false) {
         ${d.phone ? `<a class="btn-xs call" href="tel:${esc(String(d.phone).replace(/[^\d+]/g, ''))}">${ICO.phone()} Call</a>` : ""}
         <a class="btn-xs wa" href="${waUrl}" target="_blank" rel="noopener">${ICO.wa()} WhatsApp</a>
         <button class="btn-xs brand" onclick="openRemarkModal('order','${o.id}')">${ICO.msg()} Remark</button>
+        ${o.quoteId ? `<button class="btn-xs" onclick="openQuoteCalc({openScreen:2,loadQuoteId:'${esc(o.quoteId)}'})">${calcIcon("ico-xs")} Revise Quote</button>` : ""}
         ${active ? `
-          <button class="btn-xs" onclick="snooze('order','${o.id}',1)">+1d</button>
-          <button class="btn-xs" onclick="snooze('order','${o.id}',3)">+3d</button>
-          <button class="btn-xs" onclick="snooze('order','${o.id}','mon')">Mon</button>
+          <span class="snooze-group">
+            <button onclick="snooze('order','${o.id}',1)">+1d</button>
+            <button onclick="snooze('order','${o.id}',3)">+3d</button>
+            <button onclick="snooze('order','${o.id}','mon')">Mon</button>
+          </span>
           <button class="btn-xs ok" onclick="openMoveToBookingModal('${o.id}')">${ICO.award()} Won</button>
         ` : ""}
         ${remarksCount > 1 ? `<button class="btn-xs" onclick="toggleHistory('${o.id}')">${ICO.clock()} ${remarksCount}</button>` : ""}
@@ -2045,6 +2208,7 @@ function renderBookingCard(b, showTabTag = false) {
       </div>
       <div class="badges">
         ${showTabTag ? `<span class="badge warn">Booking</span>` : ""}
+        ${b.quoteRef ? `<span class="badge info">${esc(b.quoteRef)}</span>` : ""}
         ${!pending
           ? `<span class="badge ok">Booked · SO: ${esc(b.soNo || "-")} (${fmtDate(b.soDate)})</span>`
           : `<span class="badge ${daysPend >= 7 ? "danger" : "warn"}">${daysPend}d Pending</span>
@@ -2059,9 +2223,11 @@ function renderBookingCard(b, showTabTag = false) {
         <a class="btn-xs wa" href="${waUrl}" target="_blank" rel="noopener">${ICO.wa()} WhatsApp</a>
         <button class="btn-xs brand" onclick="openRemarkModal('booking','${b.id}')">${ICO.msg()} Remark</button>
         ${pending ? `
-          <button class="btn-xs" onclick="snooze('booking','${b.id}',1)">+1d</button>
-          <button class="btn-xs" onclick="snooze('booking','${b.id}',3)">+3d</button>
-          <button class="btn-xs" onclick="snooze('booking','${b.id}','mon')">Mon</button>
+          <span class="snooze-group">
+            <button onclick="snooze('booking','${b.id}',1)">+1d</button>
+            <button onclick="snooze('booking','${b.id}',3)">+3d</button>
+            <button onclick="snooze('booking','${b.id}','mon')">Mon</button>
+          </span>
           <button class="btn-xs ok" onclick="openMarkBookedModal('${b.id}')">${ICO.check()} Booked</button>
         ` : ""}
         ${remarksCount > 1 ? `<button class="btn-xs" onclick="toggleHistory('${b.id}')">${ICO.clock()} ${remarksCount}</button>` : ""}
@@ -2111,9 +2277,11 @@ function renderPaymentCard(p, showTabTag = false) {
         <a class="btn-xs wa" href="${waUrl}" target="_blank" rel="noopener">${ICO.wa()} WhatsApp</a>
         <button class="btn-xs brand" onclick="openRemarkModal('payment','${p.id}')">${ICO.msg()} Remark</button>
         ${balance > 0 ? `
-          <button class="btn-xs" onclick="snooze('payment','${p.id}',1)">+1d</button>
-          <button class="btn-xs" onclick="snooze('payment','${p.id}',3)">+3d</button>
-          <button class="btn-xs" onclick="snooze('payment','${p.id}','mon')">Mon</button>
+          <span class="snooze-group">
+            <button onclick="snooze('payment','${p.id}',1)">+1d</button>
+            <button onclick="snooze('payment','${p.id}',3)">+3d</button>
+            <button onclick="snooze('payment','${p.id}','mon')">Mon</button>
+          </span>
           <button class="btn-xs ok" onclick="openRecordPaymentModal('${p.id}')">₹ Record</button>
         ` : ""}
         ${remarksCount > 1 ? `<button class="btn-xs" onclick="toggleHistory('${p.id}')">${ICO.clock()} ${remarksCount}</button>` : ""}
@@ -2451,6 +2619,7 @@ function openOrderModal(orderId, presetDealerId = "") {
     </div>
   `, `
     ${o ? `<button class="btn danger" style="margin-right:auto" onclick="deleteItem('order','${o.id}')">Delete</button>` : ""}
+    ${o && o.quoteId ? `<button class="btn" onclick="closeModal();openQuoteCalc({openScreen:2,loadQuoteId:'${esc(o.quoteId)}'})">${calcIcon("ico-xs")} Revise Quote</button>` : ""}
     <button class="btn" onclick="closeModal()">Cancel</button>
     <button class="btn primary" onclick="saveOrder('${o?.id || ""}')">Save</button>
   `);
@@ -2583,8 +2752,10 @@ function confirmMoveToBooking(orderId) {
     advanceStatus: document.getElementById("mvAdv").value,
     blocker: document.getElementById("mvBlocker").value,
     status: "Pending", soNo: "", soDate: "",
+    quoteId: o.quoteId || "",
+    quoteRef: o.quoteRef || "",
     nextDate: document.getElementById("mvNext").value || localDateStr(),
-    remarks: [{ date: localDateStr(), text: `Moved from Order Follow-up (${poNo})` }]
+    remarks: [{ date: localDateStr(), text: `Moved from Order Follow-up (${poNo})${o.quoteRef ? " · " + o.quoteRef : ""}` }]
   });
   saveState(); closeModal(); render();
   toast("Moved to Pending Booking!", () => {
@@ -2799,8 +2970,9 @@ function openDealer360(dealerId) {
     <div class="actions-row" style="margin-bottom:12px">
       ${d.phone ? `<a class="btn-xs call" href="tel:${esc(String(d.phone).replace(/[^\d+]/g, ''))}">${ICO.phone()} Call</a>` : ""}
       <a class="btn-xs wa" href="${waLink(d.phone, `Hello ${d.contact || "Sir"}, sharing a quick status summary for ${d.name}.`)}" target="_blank" rel="noopener">${ICO.wa()} WhatsApp</a>
-      <button class="btn-xs brand" onclick="copyDealerSummary('${d.id}')">${ICO.copy("ico-xs")} Copy Summary</button>
-      <button class="btn-xs" onclick="openDealerModal('${d.id}')">${ICO.edit()} Edit Dealer</button>
+      <button class="btn-xs brand" onclick="openQuoteCalc({openScreen:2,prefillDealerName:${JSON.stringify(d.name).replace(/"/g, '&quot;')}})">${calcIcon("ico-xs")} Make Quote</button>
+      <button class="btn-xs" onclick="copyDealerSummary('${d.id}')">${ICO.copy("ico-xs")} Summary</button>
+      <button class="btn-xs" onclick="openDealerModal('${d.id}')">${ICO.edit()} Edit</button>
     </div>
     <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
       <div class="kpi brand"><div class="kpi-label">Orders</div><div class="kpi-val" style="font-size:15px">${fmtCompactINR(ordVal)}</div><div class="kpi-sub">${ords.length} open</div></div>
@@ -2881,10 +3053,10 @@ function downloadTextFile(filename, content, mime) {
 function exportJsonBackup() {
   state.lastBackupAt = new Date().toISOString();
   saveState();
-  const payload = JSON.stringify(state, null, 2);
+  const payload = buildFullBackupJson();
   downloadTextFile(`salestrack-backup-${localDateStr()}.json`, payload, "application/json");
   renderBackupBanner();
-  toast("JSON backup exported");
+  toast("JSON backup exported (incl. quotes)");
 }
 
 function handleJsonImport(ev) {
@@ -2913,6 +3085,11 @@ function handleJsonImport(ev) {
       };
       state.backupSnoozedOn = "";
       normalizeRecords(state);
+      try {
+        if (parsed.quoteCalcBackup && window.AndroidBridge && AndroidBridge.restoreQuoteCalcBackup) {
+          AndroidBridge.restoreQuoteCalcBackup(JSON.stringify(parsed.quoteCalcBackup));
+        }
+      } catch (e) {}
       saveState(); closeModal(); render(); toast("Backup restored successfully");
     } catch (e) {
       toast("Could not read JSON backup");
@@ -3100,7 +3277,7 @@ function toggleAutoBackup(enabled) {
 }
 
 function runBackupNow() {
-  const payload = JSON.stringify(state, null, 2);
+  const payload = buildFullBackupJson();
   try {
     if (window.AndroidBridge && AndroidBridge.backupNow) {
       const res = JSON.parse(AndroidBridge.backupNow(payload));
@@ -3120,7 +3297,7 @@ function runBackupNow() {
 }
 
 function shareBackupNow() {
-  const payload = JSON.stringify(state, null, 2);
+  const payload = buildFullBackupJson();
   try {
     if (window.AndroidBridge && AndroidBridge.shareBackup) {
       AndroidBridge.shareBackup(payload);
@@ -3718,6 +3895,52 @@ function closeAllSwipes(exceptFg = null) {
   area.addEventListener("touchend", endSwipe, { passive: true });
   area.addEventListener("touchcancel", endSwipe, { passive: true });
   window.addEventListener("scroll", () => { if (__openSwipeFg) closeAllSwipes(); }, { passive: true });
+})();
+
+/* ---------- HEADER SCROLL SHADOW & MODAL DRAG-TO-DISMISS ---------- */
+(function initChromePolish() {
+  const topbar = document.querySelector(".topbar");
+  if (topbar) {
+    const syncScroll = () => topbar.classList.toggle("scrolled", window.scrollY > 6);
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    syncScroll();
+  }
+  const bd = document.getElementById("modalBackdrop");
+  const modal = bd ? bd.querySelector(".modal") : null;
+  if (!bd || !modal) return;
+  let startY = 0, dy = 0, dragging = false;
+  modal.addEventListener("touchstart", (e) => {
+    if (window.innerWidth >= 780) return;
+    if (!e.target.closest(".modal-grab, .modal-hdr")) return;
+    if (e.target.closest("button")) return;
+    dragging = true;
+    startY = e.touches[0].clientY;
+    dy = 0;
+    modal.style.transition = "none";
+  }, { passive: true });
+  modal.addEventListener("touchmove", (e) => {
+    if (!dragging) return;
+    dy = Math.max(0, e.touches[0].clientY - startY);
+    modal.style.transform = `translate3d(0, ${dy}px, 0)`;
+    bd.style.background = `rgba(8, 14, 26, ${Math.max(0.1, 0.48 - dy / 700)})`;
+  }, { passive: true });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    modal.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
+    bd.style.background = "";
+    if (dy > 95) {
+      modal.style.transform = "";
+      modal.style.transition = "";
+      closeModal();
+    } else {
+      modal.style.transform = "translate3d(0, 0, 0)";
+      setTimeout(() => { modal.style.transform = ""; modal.style.transition = ""; }, 230);
+    }
+    dy = 0;
+  };
+  modal.addEventListener("touchend", endDrag, { passive: true });
+  modal.addEventListener("touchcancel", endDrag, { passive: true });
 })();
 
 render();

@@ -467,5 +467,10 @@ class AppLockManager(private val activity: AppCompatActivity) {
         private const val KEY_HASH = "pin_hash"
         private const val KEY_BIOMETRIC = "biometric"
         private const val LOCK_GRACE_MS = 2500L
+
+        fun isEnabled(ctx: Context): Boolean {
+            val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            return p.getBoolean(KEY_ENABLED, false) && p.getString(KEY_HASH, "").orEmpty().isNotEmpty()
+        }
     }
 }
